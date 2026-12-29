@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立式档案夹 · 抽屉预览</title>
+<style>
+  body { margin: 0 auto; max-width: 1420px; color: #242424; background: white; font: 15px/1.5 system-ui, sans-serif; text-align: center }
+  main, section { display: flex; align-items: center; justify-content: center }
+  main { padding-top: 1rem }
+  button { width: 20%; font: inherit; color: inherit; border: 0; padding: 0; background: white; cursor: pointer }
+  button[aria-pressed=true] { color: #af1515; font-weight: 700; text-decoration: underline; text-underline-offset: .4em }
+  img { width: 100%; display: block }
+  .photo { aspect-ratio: 6/7; mask-image: linear-gradient(90deg,transparent 1%,black 5% 95%,transparent 99%),linear-gradient(transparent 1%,black 7% 91%,transparent 99%); mask-composite: intersect }
+  .drawer { display: block; position: relative; aspect-ratio: 6/7; overflow: hidden; container-type: inline-size }
+  .inside { display: block; position: absolute; inset: 0 0 39.04%; overflow: hidden }
+  .file { position: absolute; width: 72.76%; left: 13.57%; height: 24.31cqw; filter: drop-shadow(0 -0.25cqw 0.45cqw #0003) }
+  .front { height: 23.55cqw }
+  .selected { width: 73.1%; left: 13.4% }
+  .back, .front { clip-path: inset(0 0 40% 0) }
+  #large { width: min(96vw, 54vh, 680px); margin: auto }
+  details { margin: 1rem auto 2rem }
+  summary { cursor: pointer }
+  figure { margin: 0; width: 50% }
+  @media(max-width: 600px) { button { font-size: 13px } section { flex-wrap: wrap } figure { width: 100% } }
+</style>
+<main aria-label="从拉手向后数的位置"></main>
+<p>按 ↑ 或 ↓ 翻看，也可以点选上方缩略图。</p>
+<div id="large" aria-live="polite"></div>
+<details>
+  <summary>对照两张候选图</summary>
+  <section>
+    <figure><img class="photo" src="candidates/01-folded.png" alt="直边折角，方形拉手"><figcaption>01　直边折角</figcaption></figure>
+    <figure><img class="photo" src="candidates/02-rolled.png" alt="圆边卷口，圆杆拉手"><figcaption>02　圆边卷口</figcaption></figure>
+  </section>
+</details>
+<script>
+  const main = document.querySelector('main');
+  const large = document.querySelector('#large');
+  function drawer(active) {
+    const frame = document.createElement('span');
+    frame.className = 'drawer';
+    frame.innerHTML = '<img class="photo" src="states/empty.png" alt=""><span class="inside"></span>';
+    for (let i = 0; i < 5; i++) {
+      const position = 5 - i;
+      const kind = position === active ? 'selected' : position < active ? 'front' : 'back';
+      const layer = new Image();
+      layer.className = 'file ' + kind;
+      layer.src = 'states/' + kind + '.png';
+      layer.alt = '';
+      layer.style.top = (155 + i * 106 + (kind === 'front' ? 100 : 0)) / 11.6 + 'cqw';
+      frame.lastChild.append(layer);
+    }
+    return frame;
+  }
+  let current = 3;
+  function choose(n) {
+    current = Math.max(1, Math.min(5, n));
+    Array.from(main.children).forEach((button, i) => button.setAttribute('aria-pressed', i + 1 === current));
+    large.replaceChildren(drawer(current));
+    large.setAttribute('aria-label', '红夹位于第 ' + current + ' 位');
+  }
+  for (let n = 1; n <= 5; n++) {
+    const button = document.createElement('button');
+    button.append(drawer(n), '第 ' + n + ' 位');
+    button.onclick = () => choose(n);
+    main.append(button);
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    choose(current + (event.key === 'ArrowUp' ? 1 : -1));
+  });
+  choose(current);
+</script>
+</html>

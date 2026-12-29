@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qiming Liu</title>
+<meta name="description" content="Qiming Liu: aerospace engineer and indie developer.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/site-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>
+/* Runs before the first paint. Without scripts none of this happens and the home page
+   below is simply visible, in English. */
+(function () {
+  var root = document.documentElement;
+  // Until the module has put the right language and view in place, keep the page blank.
+  root.classList.add('booting');
+  // Inner views never play the opening. (Inline copy of isHomeHash in assets/js/lib/route.js;
+  // tests/route.test.js keeps the two in step.)
+  var INNER = /^#\/*(?:(?:zh|en|de)\/+)?(?:engineer|indie|resume|guestbook)(?:\/|$)/i;
+  var seen = false;
+  try { seen = sessionStorage.getItem('intro') === '1'; } catch (e) {}
+  if (!seen && !INNER.test(location.hash)) root.classList.add('intro-pending');
+  // The language, before the first style is computed: which fonts a text gets depends on it,
+  // and a page that starts out as English would fetch the English display font for nothing
+  // (docs/design/typography.md §5). Inline copy of how assets/js/main.js decides (parseHash in
+  // lib/route.js, chooseLang in lib/i18n.js); tests/route.test.js keeps the two in step.
+  var bootLang = function (hash, stored, preferred) {
+    var known = /^(?:zh|en|de)$/;
+    var first = String(hash).replace(/^#/, '').split('/').filter(Boolean)[0] || '';
+    try { first = decodeURIComponent(first).toLowerCase(); } catch (e) { first = ''; }
+    if (known.test(first)) return first;
+    if (typeof stored === 'string' && known.test(stored)) return stored;
+    for (var i = 0; preferred && i < preferred.length; i++) {
+      var tag = typeof preferred[i] === 'string' ? preferred[i].trim().toLowerCase().split('-')[0] : '';
+      if (known.test(tag)) return tag;
+    }
+    return 'en';
+  };
+  var stored = null;
+  try { stored = localStorage.getItem('lang'); } catch (e) {}
+  var lang = bootLang(location.hash, stored, navigator.languages);
+  root.lang = lang === 'zh' ? 'zh-CN' : lang;
+  // The fonts this view draws its first text with (typography.md §7). The Latin one is
+  // preloaded above for every page; the others depend on language and view.
+  var home = !INNER.test(location.hash);
+  var showsLargeLine = home || /^#\/*(?:(?:zh|en|de)\/+)?indie(?:\/|$)/i.test(location.hash);
+  var fonts = lang === 'zh' ? (home ? ['site-hei'] : ['site-hei', 'site-song-500']) : (showsLargeLine ? ['site-display-latin-300'] : []);
+  for (var n = 0; n < fonts.length; n++) {
+    var link = document.createElement('link');
+    link.rel = 'preload'; link.as = 'font'; link.type = 'font/woff2'; link.crossOrigin = 'anonymous';
+    link.href = 'assets/fonts/' + fonts[n] + '.woff2';
+    document.head.appendChild(link);
+  }
+  // If the module never arrives, show the page anyway.
+  window.__bootTimer = setTimeout(function () { root.classList.remove('booting', 'intro-pending'); }, 4000);
+})();
+</script>
+<script type="module" src="assets/js/main.js"></script>
+</head>
+<body data-view="home">
+
+<a class="skip" href="#content" data-t="a11y.skip">Skip to content</a>
+
+<header class="top">
+  <a class="name" href="#/" data-view-link="home" data-t-aria="a11y.home" aria-label="Qiming Liu, home"><span class="name-slot" data-brand="name">Qiming Liu</span></a>
+  <nav class="facets">
+    <a href="#/engineer" data-view-link="engineer" data-t="facet.engineer" data-reserve>Aerospace engineer</a>
+    <a href="#/indie" data-view-link="indie" data-t="facet.indie" data-reserve>Indie developer</a>
+  </nav>
+  <!-- The résumé and the guestbook. On narrow screens only the home page shows these two. -->
+  <nav class="pages" data-t-aria="a11y.pages" aria-label="More pages">
+    <a href="#/resume" data-view-link="resume"><span data-t="nav.resume" data-reserve>Résumé</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+    <a href="#/guestbook" data-view-link="guestbook"><span data-t="nav.guestbook" data-reserve>Guestbook</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+  </nav>
+  <div class="lang" role="group" data-t-aria="a11y.lang" aria-label="Language"></div>
+</header>
+
+<!-- ============ home ============ -->
+<main class="page home" data-page="home" id="content">
+  <h1 class="q rise" tabindex="-1" data-t="home.question">Which side of me would you like to meet?</h1>
+  <div class="tiles">
+    <a class="tile sq sq-fill rise" style="--i:1" href="#/engineer" data-view-link="engineer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <span data-t="facet.engineer">Aerospace engineer</span>
+    </a>
+    <a class="tile sq sq-fill rise" style="--i:2" href="#/indie" data-view-link="indie">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <span data-t="facet.indie">Indie developer</span>
+    </a>
+  </div>
+</main>
+
+<!-- ============ engineer ============ -->
+<div class="page eng" data-page="engineer" hidden>
+  <!-- Comes before the content in reading order; sits on the right on screen. -->
+  <nav class="files slide" style="--i:2" data-t-aria="a11y.projects" aria-label="Projects">
+    <div class="files-inner">
+      <ol class="labels"></ol>
+      <div class="drawer-slot" data-drawer="files"></div>
+    </div>
+    <!-- The four arrow keys, laid out as on a keyboard: ↑ ↓ change folder, ← → turn the sheets in it. -->
+    <div class="keys" aria-hidden="true">
+      <button type="button" class="key sq" data-key="up" data-step="-1" tabindex="-1"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11.5v-9M3 6l4-3.5L11 6"/></svg></button>
+      <button type="button" class="key sq" data-key="left" data-turn="-1" tabindex="-1"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 7h-9M6 3 2.5 7 6 11"/></svg></button>
+      <button type="button" class="key sq" data-key="down" data-step="1" tabindex="-1"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2.5v9M3 8l4 3.5L11 8"/></svg></button>
+      <button type="button" class="key sq" data-key="right" data-turn="1" tabindex="-1"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7h9M8 3l3.5 4L8 11"/></svg></button>
+    </div>
+    <!-- Phones, and tablets used by touch: the drawer is reached through this handle. -->
+    <button type="button" class="bar sq sq-fill" aria-haspopup="dialog" aria-expanded="false" aria-controls="sheet" aria-describedby="bar-now" data-t-aria="a11y.openDrawer">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="bar-now" id="bar-now"><span class="bar-name"></span><span class="bar-count"></span></span>
+      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11 9 6.5l4.5 4.5"/></svg>
+    </button>
+  </nav>
+
+  <main class="eng-main">
+    <div class="info rise" style="--i:1">
+      <div class="info-top">
+        <h1 class="p-title" tabindex="-1"></h1>
+        <p class="p-sum"></p>
+      </div>
+      <div class="info-bottom">
+        <ul class="facts"></ul>
+        <p class="links"></p>
+      </div>
+    </div>
+    <!-- The sheets in the open folder, as a stack: one on top, the others showing an edge.
+         Built and turned by assets/js/ui/stack.js; a sheet that is not on top is hidden. -->
+    <section class="paper rise" style="--i:0" tabindex="-1" data-t-aria="a11y.sheets" aria-label="Documents">
+      <div class="stack">
+        <div class="edge before" data-k="-2" aria-hidden="true" hidden></div>
+        <div class="edge before" data-k="-1" aria-hidden="true" hidden></div>
+        <div class="edge after" data-k="1" aria-hidden="true" hidden></div>
+        <div class="edge after" data-k="2" aria-hidden="true" hidden></div>
+        <button type="button" class="turn turn-prev" hidden></button>
+        <div class="leaf" data-leaf="figure">
+          <!-- The figure of the current project is mounted here; see assets/js/ui/figures.js -->
+          <div class="sheet-art" aria-hidden="true"></div>
+          <button type="button" class="paper-open" data-t-aria="a11y.zoom" aria-haspopup="dialog">
+            <span class="zoom-badge" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg></span>
+          </button>
+          <!-- What the figure shows, for screen readers (figure-spec.md §14) -->
+          <p class="vh sheet-words"></p>
+        </div>
+        <!-- "Flaws and fixes" and the demo videos; see assets/js/ui/leaves.js -->
+        <div class="leaf" data-leaf="notes" hidden>
+          <div class="leaf-body"></div>
+          <button type="button" class="paper-open" data-t-aria="a11y.zoomNotes" aria-haspopup="dialog">
+            <span class="zoom-badge" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg></span>
+          </button>
+        </div>
+        <div class="leaf" data-leaf="demos" hidden>
+          <div class="leaf-body"></div>
+        </div>
+        <button type="button" class="turn turn-next" hidden></button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ indie: coming soon ============ -->
+<main class="page soon" data-page="indie" hidden>
+  <div class="soon-text rise">
+    <h1 tabindex="-1" data-t="soon.title"></h1>
+    <p class="soon-body" data-t="soon.body"></p>
+    <p class="links">
+      <a href="#/engineer" data-view-link="engineer"><span data-t="soon.link"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+    </p>
+  </div>
+  <div class="drawer-slot slide" style="--i:1" data-drawer="empty"></div>
+</main>
+
+<!-- ============ the résumé ============ -->
+<!-- Text beside a long sheet of paper. The sheet is filled from assets/js/content/resume.js
+     by assets/js/ui/resume.js; the résumé is English in every language of the site. -->
+<main class="page xpage resume" data-page="resume" hidden>
+  <div class="x-info rise" style="--i:1">
+    <h1 tabindex="-1" data-t="nav.resume"></h1>
+    <!-- a note, in the languages that have one, is put here -->
+    <div class="x-actions">
+      <a class="tlink cv-pdf" download><span data-t="resume.pdf"></span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2v7.5M3.5 6.5 7 10l3.5-3.5M2.5 12h9"/></svg></a>
+    </div>
+  </div>
+  <article class="long-paper cv rise" style="--i:0" data-t-aria="a11y.resume">
+    <div class="cv-body" lang="en"></div>
+  </article>
+</main>
+
+<!-- ============ the guestbook ============ -->
+<!-- The entries are comments on a GitHub issue, read by assets/js/lib/guestbook.js and put on
+     the paper by assets/js/ui/guestbook.js: as text, never as markup. -->
+<main class="page xpage guestbook" data-page="guestbook" hidden>
+  <div class="x-info rise" style="--i:1">
+    <h1 id="gb-title" tabindex="-1" data-t="nav.guestbook"></h1>
+    <p class="x-note" data-t="guestbook.note"></p>
+    <div class="x-actions" hidden>
+      <a class="btn sq sq-fill gb-write" target="_blank" rel="noopener noreferrer"><span data-t="guestbook.write"></span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg><span class="vh" data-new-tab></span></a>
+      <button type="button" class="tlink quiet gb-refresh"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 7A4.5 4.5 0 1 1 10 3.65M10.2 1.5v2.4H7.8"/></svg><span data-t="guestbook.refresh"></span></button>
+    </div>
+    <p class="x-sub gb-fetched" hidden></p>
+  </div>
+  <section class="long-paper gb-paper rise" style="--i:0" aria-labelledby="gb-title"></section>
+</main>
+
+<!-- ============ the drawer as a bottom sheet (phones, touch tablets) ============ -->
+<div class="sheet-layer" hidden>
+  <div class="scrim"></div>
+  <div class="sheet sq-top sq-fill" id="sheet" role="dialog" aria-modal="true" data-t-aria="a11y.projects" tabindex="-1">
+    <div class="sheet-scroll">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="drawer-slot" data-drawer="sheet"></div>
+      <ol class="rows"></ol>
+    </div>
+  </div>
+</div>
+
+<!-- ============ the sheet, enlarged ============ -->
+<div class="lightbox" role="dialog" aria-modal="true" aria-describedby="lb-words" hidden>
+  <button type="button" class="lb-close" data-t-aria="a11y.close"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14"/></svg></button>
+  <div class="lb-view">
+    <div class="lb-paper">
+      <div class="sheet-art" aria-hidden="true"></div>
+      <button type="button" class="lb-zoom" data-t-aria="a11y.zoomIn"></button>
+      <p class="vh lb-words" id="lb-words"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ a demo video, playing ============ -->
+<!-- The <video> itself is made when a cover is pressed, and removed again; see assets/js/ui/player.js -->
+<div class="player" role="dialog" aria-modal="true" hidden>
+  <button type="button" class="lb-close" data-t-aria="a11y.close"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14"/></svg></button>
+  <div class="pl-box">
+    <div class="pl-frame sq"></div>
+    <p class="pl-cap"></p>
+    <p class="vh pl-desc" id="pl-desc"></p>
+  </div>
+</div>
+
+<div class="vh" id="status" aria-live="polite"></div>
+
+</body>
+</html>

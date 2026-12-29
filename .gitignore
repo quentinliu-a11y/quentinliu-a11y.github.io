@@ -1,0 +1,7 @@
+debug.log
+.playwright-cli/
+node_modules/
+__pycache__/
+# originals that are never served; the pages use the versions in assets/img/
+assets/drawer/candidates/
+assets/figures/src/

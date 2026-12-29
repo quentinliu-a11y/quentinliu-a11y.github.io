@@ -1,0 +1,1158 @@
+{
+ "id": "mcm2024",
+ "hue": 215,
+ "tints": {
+  "t1": "#ddf3f9",
+  "t2": "#b4e2ee",
+  "t3": "#60b2c6",
+  "t4": "#005b6d"
+ },
+ "canvas": [
+  297,
+  420
+ ],
+ "year": "2024",
+ "brief": "潜水器失联后，先用惯性导航推算它在哪、误差有多大，再把误差范围切成栅格，从最可能的格子开始找。",
+ "page": {
+  "title": {
+   "zh": "深海潜水器的定位与搜救模型",
+   "en": "Locating a lost deep‑sea submersible and planning the search",
+   "de": "Verschollenes Tiefsee‑Tauchboot: Ortung und Suche"
+  },
+  "short": {
+   "zh": "潜水器搜救",
+   "en": "Submersible search",
+   "de": "Tauchboot‑Suche"
+  },
+  "blurb": {
+   "zh": "美赛 2024 年 B 题论文。潜水器在爱奥尼亚海失联后，用捷联惯导推算轨迹，用误差椭球表示位置的不确定范围；再把椭球划成栅格，从概率最高的格子开始搜索。",
+   "en": "MCM 2024, Problem B. When a submersible in the Ionian Sea loses contact, strapdown inertial navigation predicts its track and an error ellipsoid represents the position uncertainty; the ellipsoid is then gridded and searched from the likeliest cell.",
+   "de": "MCM 2024, Aufgabe B. Verliert ein Tauchboot im Ionischen Meer den Kontakt, schätzt eine Strapdown‑Trägheitsnavigation seine Bahn; ein Fehlerellipsoid beschreibt die Unsicherheit. Es wird in Zellen zerlegt und von der wahrscheinlichsten Zelle aus abgesucht."
+  },
+  "facts": [
+   {
+    "zh": "2024",
+    "en": "2024",
+    "de": "2024"
+   },
+   {
+    "zh": "美国大学生数学建模竞赛（MCM）B 题",
+    "en": "Mathematical Contest in Modeling (MCM), Problem B",
+    "de": "Mathematical Contest in Modeling (MCM), Aufgabe B"
+   },
+   {
+    "zh": "捷联惯导 · 误差椭球 · 概率栅格搜索",
+    "en": "Strapdown inertial navigation · error ellipsoid · probability grid search",
+    "de": "Strapdown‑Trägheitsnavigation · Fehlerellipsoid · Suche im Wahrscheinlichkeitsraster"
+   }
+  ],
+  "links": [
+   {
+    "kind": "paper",
+    "url": ""
+   }
+  ]
+ },
+ "containers": [
+  {
+   "id": "P1",
+   "level": "panel",
+   "parent": null,
+   "x": 12,
+   "y": 43,
+   "w": 273,
+   "h": 84
+  },
+  {
+   "id": "SI",
+   "level": "stage",
+   "parent": "P1",
+   "x": 132.5,
+   "y": 58.5,
+   "w": 148,
+   "h": 64
+  },
+  {
+   "id": "P2",
+   "level": "panel",
+   "parent": null,
+   "x": 12,
+   "y": 133,
+   "w": 273,
+   "h": 204
+  },
+  {
+   "id": "S1",
+   "level": "stage",
+   "parent": "P2",
+   "x": 16.5,
+   "y": 148.5,
+   "w": 168,
+   "h": 87.5,
+   "number": "1"
+  },
+  {
+   "id": "S3",
+   "level": "stage",
+   "parent": "P2",
+   "x": 16.5,
+   "y": 245,
+   "w": 168,
+   "h": 87.5,
+   "number": "3"
+  },
+  {
+   "id": "S3-C",
+   "level": "card",
+   "parent": "S3",
+   "x": 92.5,
+   "y": 256,
+   "w": 89,
+   "h": 49
+  },
+  {
+   "id": "S2",
+   "level": "stage",
+   "parent": "P2",
+   "x": 192.5,
+   "y": 148.5,
+   "w": 88,
+   "h": 87.5,
+   "number": "2"
+  },
+  {
+   "id": "S4",
+   "level": "stage",
+   "parent": "P2",
+   "x": 192.5,
+   "y": 245,
+   "w": 88,
+   "h": 87.5,
+   "number": "4"
+  },
+  {
+   "id": "P3",
+   "level": "panel",
+   "parent": null,
+   "x": 12,
+   "y": 343,
+   "w": 273,
+   "h": 53
+  },
+  {
+   "id": "C1",
+   "level": "card",
+   "parent": "P3",
+   "x": 16.5,
+   "y": 358.5,
+   "w": 129,
+   "h": 33
+  },
+  {
+   "id": "C2",
+   "level": "card",
+   "parent": "P3",
+   "x": 151.5,
+   "y": 358.5,
+   "w": 129,
+   "h": 33
+  }
+ ],
+ "shapes": [
+  {
+   "id": "S1-B1",
+   "type": "block",
+   "x": 19.5,
+   "y": 160.5,
+   "w": 80,
+   "h": 16
+  },
+  {
+   "id": "S1-B2",
+   "type": "block",
+   "x": 19.5,
+   "y": 184.5,
+   "w": 80,
+   "h": 16
+  },
+  {
+   "id": "S1-B3",
+   "type": "block",
+   "x": 19.5,
+   "y": 208.5,
+   "w": 80,
+   "h": 16
+  }
+ ],
+ "texts": [
+  {
+   "id": "H1",
+   "role": "图标题",
+   "x": 12,
+   "y": 12,
+   "w": 273,
+   "h": 11,
+   "level": 1,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "深海潜水器的定位与搜救模型",
+    "en": "Locating a lost submersible and planning the search",
+    "de": "Verschollenes Tauchboot: Ortung und Suche"
+   }
+  },
+  {
+   "id": "H2",
+   "role": "图副标题",
+   "x": 12,
+   "y": 24.5,
+   "w": 273,
+   "h": 14,
+   "level": 3,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "潜水器失联后，先用惯性导航推算它在哪、误差有多大；\n再把误差范围切成栅格，从最可能的格子开始找。",
+    "en": "Inertial navigation predicts where the lost submersible is, with an error ellipsoid;\nthe ellipsoid is cut into a grid and searched, most likely cell first.",
+    "de": "Trägheitsnavigation schätzt die Position des Tauchboots samt Fehlerellipsoid;\ndas Ellipsoid wird gerastert und von der wahrscheinlichsten Zelle aus abgesucht."
+   }
+  },
+  {
+   "id": "P1-t",
+   "role": "面板标题",
+   "x": 18,
+   "y": 43,
+   "w": 261,
+   "h": 11,
+   "level": 2,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "爱奥尼亚海的观光潜水器可能失去通信，也可能失去动力",
+    "en": "A tourist submersible in the Ionian Sea may lose contact, or propulsion",
+    "de": "Ionisches Meer: Ein Tauchboot kann Kontakt oder Antrieb verlieren"
+   }
+  },
+  {
+   "id": "SI-t",
+   "role": "阶段标签",
+   "x": 136,
+   "y": 58.5,
+   "w": 140.5,
+   "h": 8,
+   "level": 3,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "模型用到的数据",
+    "en": "What the model works from",
+    "de": "Womit das Modell arbeitet"
+   }
+  },
+  {
+   "id": "SI-a1",
+   "x": 141,
+   "y": 69.5,
+   "w": 136,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "潜水器上的惯性测量",
+    "en": "Inertial measurements on board",
+    "de": "Inertialmessung an Bord"
+   }
+  },
+  {
+   "id": "SI-b1",
+   "x": 141,
+   "y": 75.5,
+   "w": 136,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "加速度，以及航向、俯仰、横滚三个姿态角",
+    "en": "acceleration, plus heading, pitch and roll angles",
+    "de": "Beschleunigung sowie Kurs‑, Nick‑ und Rollwinkel"
+   }
+  },
+  {
+   "id": "SI-a2",
+   "x": 141,
+   "y": 85,
+   "w": 136,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "环境数据",
+    "en": "Environmental data",
+    "de": "Umgebungsdaten"
+   }
+  },
+  {
+   "id": "SI-b2",
+   "x": 141,
+   "y": 91,
+   "w": 136,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "海流、海水密度、海底地形",
+    "en": "currents, water density, seabed terrain",
+    "de": "Strömung, Wasserdichte, Relief des Meeresbodens"
+   }
+  },
+  {
+   "id": "SI-a3",
+   "x": 141,
+   "y": 100.5,
+   "w": 136,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "候选搜救装备",
+    "en": "Candidate rescue gear",
+    "de": "Rettungsausrüstung zur Auswahl"
+   }
+  },
+  {
+   "id": "SI-b3",
+   "x": 141,
+   "y": 106.5,
+   "w": 136,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "4 类各 3 件，共 12 件",
+    "en": "4 categories × 3 items = 12",
+    "de": "4 Kategorien × 3 Geräte = 12"
+   }
+  },
+  {
+   "id": "P2-t",
+   "role": "面板标题",
+   "x": 18,
+   "y": 133,
+   "w": 261,
+   "h": 11,
+   "level": 2,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "四步模型：定位、准备、搜索、推广",
+    "en": "Four steps: locate, prepare, search, extend",
+    "de": "Vier Schritte: orten, vorbereiten, suchen, übertragen"
+   }
+  },
+  {
+   "id": "S1-n",
+   "role": "编号",
+   "x": 19.25,
+   "y": 149.5,
+   "w": 5.5,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "1",
+    "en": "1",
+    "de": "1"
+   }
+  },
+  {
+   "id": "S1-t",
+   "role": "阶段标签",
+   "x": 26.5,
+   "y": 148.5,
+   "w": 154,
+   "h": 8,
+   "level": 3,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "定位：轨迹和误差椭球",
+    "en": "Locate: track and error ellipsoid",
+    "de": "Orten: Bahn und Fehlerellipsoid"
+   }
+  },
+  {
+   "id": "S1-B1",
+   "role": "方块名",
+   "x": 21.5,
+   "y": 162,
+   "w": 76,
+   "h": 7,
+   "level": 3,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "坐标变换",
+    "en": "Frame rotation",
+    "de": "Koordinatendrehung"
+   }
+  },
+  {
+   "id": "S1-B1-s",
+   "role": "方块副文",
+   "x": 21.5,
+   "y": 169,
+   "w": 76,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "c",
+   "color": "ink2",
+   "text": {
+    "zh": "载体系到导航系",
+    "en": "body frame to navigation frame",
+    "de": "körperfest ins Navigationssystem"
+   }
+  },
+  {
+   "id": "S1-B2",
+   "role": "方块名",
+   "x": 21.5,
+   "y": 186,
+   "w": 76,
+   "h": 7,
+   "level": 3,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "两次积分",
+    "en": "Double integration",
+    "de": "Doppelte Integration"
+   }
+  },
+  {
+   "id": "S1-B2-s",
+   "role": "方块副文",
+   "x": 21.5,
+   "y": 193,
+   "w": 76,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "c",
+   "color": "ink2",
+   "text": {
+    "zh": "加速度到位移",
+    "en": "acceleration to position",
+    "de": "Beschleunigung zu Position"
+   }
+  },
+  {
+   "id": "S1-B3",
+   "role": "方块名",
+   "x": 21.5,
+   "y": 210,
+   "w": 76,
+   "h": 7,
+   "level": 3,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "误差方程",
+    "en": "Error equations",
+    "de": "Fehlergleichungen"
+   }
+  },
+  {
+   "id": "S1-B3-s",
+   "role": "方块副文",
+   "x": 21.5,
+   "y": 217,
+   "w": 76,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "c",
+   "color": "ink2",
+   "text": {
+    "zh": "姿态误差与速度误差",
+    "en": "attitude and velocity errors",
+    "de": "Lage‑ und Geschwindigkeitsfehler"
+   }
+  },
+  {
+   "id": "S1-ship",
+   "x": 126,
+   "y": 159.5,
+   "w": 54,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "母船",
+    "en": "host ship",
+    "de": "Mutterschiff"
+   }
+  },
+  {
+   "id": "S1-traj",
+   "x": 128,
+   "y": 176,
+   "w": 53,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "推算的下潜轨迹",
+    "en": "predicted descent",
+    "de": "geschätzte Tauchbahn"
+   }
+  },
+  {
+   "id": "S1-ell",
+   "x": 132,
+   "y": 226.5,
+   "w": 49,
+   "h": 6,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "误差椭球",
+    "en": "error ellipsoid",
+    "de": "Fehlerellipsoid"
+   }
+  },
+  {
+   "id": "S3-n",
+   "role": "编号",
+   "x": 19.25,
+   "y": 246,
+   "w": 5.5,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "3",
+    "en": "3",
+    "de": "3"
+   }
+  },
+  {
+   "id": "S3-t",
+   "role": "阶段标签",
+   "x": 26.5,
+   "y": 245,
+   "w": 154,
+   "h": 8,
+   "level": 3,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "搜索：概率最高的格子先找",
+    "en": "Search: most likely cells first",
+    "de": "Suchen: wahrscheinlichste Zellen zuerst"
+   }
+  },
+  {
+   "id": "S3-g",
+   "x": 19.5,
+   "y": 320,
+   "w": 66,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "c",
+   "color": "ink2",
+   "text": {
+    "zh": "误差椭球划成栅格",
+    "en": "the ellipsoid, cut into cells",
+    "de": "Ellipsoid, in Zellen zerlegt"
+   }
+  },
+  {
+   "id": "S3-y",
+   "x": 111,
+   "y": 259,
+   "w": 60,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "找到的概率",
+    "en": "detection probability",
+    "de": "Fundwahrscheinlichkeit"
+   }
+  },
+  {
+   "id": "S3-x",
+   "x": 140,
+   "y": 296.5,
+   "w": 36,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "r",
+   "color": "ink2",
+   "text": {
+    "zh": "搜索时间",
+    "en": "search time",
+    "de": "Suchzeit"
+   }
+  },
+  {
+   "id": "S3-note",
+   "x": 92.5,
+   "y": 308,
+   "w": 89,
+   "h": 18,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "每一步驶向当前概率最高的格子；\n搜过的格子概率清零，再重新计算；\n沿途累加，得到找到的概率",
+    "en": "Always head for the most likely cell;\nsearched cells drop to zero;\nthe running sum gives P(t)",
+    "de": "Immer zur wahrscheinlichsten Zelle;\nabgesuchte Zellen fallen auf null;\ndie laufende Summe ergibt P(t)"
+   }
+  },
+  {
+   "id": "S2-n",
+   "role": "编号",
+   "x": 195.25,
+   "y": 149.5,
+   "w": 5.5,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "2",
+    "en": "2",
+    "de": "2"
+   }
+  },
+  {
+   "id": "S2-t",
+   "role": "阶段标签",
+   "x": 202.5,
+   "y": 148.5,
+   "w": 74,
+   "h": 8,
+   "level": 3,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "准备：选装备",
+    "en": "Prepare: the gear",
+    "de": "Vorbereiten"
+   }
+  },
+  {
+   "id": "S2-g",
+   "x": 195.5,
+   "y": 158.5,
+   "w": 82,
+   "h": 12,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "四类装备各选一件，\n成本要低，质量要高",
+    "en": "One item from each of four\ncategories: low cost, high quality",
+    "de": "Aus vier Kategorien je ein Gerät:\nniedrige Kosten, hohe Qualität"
+   }
+  },
+  {
+   "id": "S2-r1",
+   "x": 208,
+   "y": 175.5,
+   "w": 37,
+   "h": 6,
+   "level": 4,
+   "weight": 500,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "潜水服",
+    "en": "diving suit",
+    "de": "Tauchanzug"
+   }
+  },
+  {
+   "id": "S2-r2",
+   "x": 208,
+   "y": 187,
+   "w": 37,
+   "h": 6,
+   "level": 4,
+   "weight": 500,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "信号灯",
+    "en": "signal light",
+    "de": "Signalleuchte"
+   }
+  },
+  {
+   "id": "S2-r3",
+   "x": 208,
+   "y": 198.5,
+   "w": 37,
+   "h": 6,
+   "level": 4,
+   "weight": 500,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "通信设备",
+    "en": "comms gear",
+    "de": "Kommunikation"
+   }
+  },
+  {
+   "id": "S2-r4",
+   "x": 208,
+   "y": 210,
+   "w": 37,
+   "h": 6,
+   "level": 4,
+   "weight": 500,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "声呐",
+    "en": "sonar",
+    "de": "Sonar"
+   }
+  },
+  {
+   "id": "S2-b",
+   "x": 195.5,
+   "y": 221.5,
+   "w": 82,
+   "h": 12,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "81 种组合，\n用多目标规划挑选",
+    "en": "81 combinations, weighed by\nmulti‑objective programming",
+    "de": "81 Kombinationen, bewertet\nper Mehrzieloptimierung"
+   }
+  },
+  {
+   "id": "S4-n",
+   "role": "编号",
+   "x": 195.25,
+   "y": 246,
+   "w": 5.5,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "4",
+    "en": "4",
+    "de": "4"
+   }
+  },
+  {
+   "id": "S4-t",
+   "role": "阶段标签",
+   "x": 202.5,
+   "y": 245,
+   "w": 74,
+   "h": 8,
+   "level": 3,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "推广",
+    "en": "Extend",
+    "de": "Übertragen"
+   }
+  },
+  {
+   "id": "S4-g",
+   "x": 195.5,
+   "y": 255,
+   "w": 82,
+   "h": 12,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "换一片海，换成多艘潜水器，\n看模型怎样搬过去",
+    "en": "Another sea, several submersibles:\nhow the model carries over",
+    "de": "Anderes Meer, mehrere Boote:\nwie sich das Modell übertragen lässt"
+   }
+  },
+  {
+   "id": "S4-a",
+   "x": 195.5,
+   "y": 270,
+   "w": 82,
+   "h": 12,
+   "level": 4,
+   "weight": 500,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "加勒比海：换用当地的\n海流、地形和海水密度",
+    "en": "Caribbean Sea: local currents,\nterrain and water density",
+    "de": "Karibik: dortige Strömung,\nRelief und Wasserdichte"
+   }
+  },
+  {
+   "id": "S4-b",
+   "x": 195.5,
+   "y": 308,
+   "w": 82,
+   "h": 12,
+   "level": 4,
+   "weight": 500,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "多艘潜水器：\n领航者—跟随者编队",
+    "en": "Several submersibles:\nleader–follower formation",
+    "de": "Mehrere Boote:\nLeader‑Follower‑Formation"
+   }
+  },
+  {
+   "id": "P3-t",
+   "role": "面板标题",
+   "x": 18,
+   "y": 343,
+   "w": 261,
+   "h": 11,
+   "level": 2,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "最后：检验一条假设，写一份备忘录",
+    "en": "Finally: test one assumption, write one memo",
+    "de": "Zum Schluss: eine Annahme prüfen, ein Memo schreiben"
+   }
+  },
+  {
+   "id": "C1-t",
+   "x": 57,
+   "y": 363,
+   "w": 86,
+   "h": 24,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "假设母船位置不变。\n把它偏移 ±25 m、±50 m，\n看定位结果变化多少",
+    "en": "The host ship is assumed fixed.\nMove it ±25 m and ±50 m and see\nhow far the position estimate shifts",
+    "de": "Annahme: Mutterschiff bleibt ortsfest.\nUm ±25 m und ±50 m versetzt:\nWie stark ändert sich die Ortung?"
+   }
+  },
+  {
+   "id": "C2-t",
+   "x": 180.5,
+   "y": 363,
+   "w": 97,
+   "h": 24,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "给希腊政府的备忘录：\n带什么装备，从哪里开始找，\n按什么路线找",
+    "en": "A memo to the Greek government:\nwhat gear to carry, where to start,\nwhich route to search",
+    "de": "Memo an die griechische Regierung:\nwelche Ausrüstung, wo beginnen,\nauf welchem Weg suchen"
+   }
+  },
+  {
+   "id": "F-flow",
+   "role": "图例",
+   "x": 23,
+   "y": 401.5,
+   "w": 24,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink3",
+   "text": {
+    "zh": "主流程",
+    "en": "main flow",
+    "de": "Ablauf"
+   }
+  },
+  {
+   "id": "F-sig",
+   "role": "图例",
+   "x": 63,
+   "y": 401.5,
+   "w": 30,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink3",
+   "text": {
+    "zh": "信号或数据",
+    "en": "signal or data",
+    "de": "Signal, Daten"
+   }
+  },
+  {
+   "id": "F-sign",
+   "role": "署名",
+   "x": 165,
+   "y": 401.5,
+   "w": 120,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "r",
+   "color": "ink3",
+   "text": {
+    "zh": "Qiming Liu · MCM 2024，B 题",
+    "en": "Qiming Liu · MCM 2024, Problem B",
+    "de": "Qiming Liu · MCM 2024, Aufgabe B"
+   }
+  }
+ ],
+ "arrows": [
+  {
+   "id": "S1-a1",
+   "style": "sig",
+   "points": [
+    [
+     59.5,
+     177.7
+    ],
+    [
+     59.5,
+     183.3
+    ]
+   ]
+  },
+  {
+   "id": "S1-a2",
+   "style": "sig",
+   "points": [
+    [
+     59.5,
+     201.7
+    ],
+    [
+     59.5,
+     207.3
+    ]
+   ]
+  },
+  {
+   "id": "S1-o1",
+   "style": "sig",
+   "points": [
+    [
+     100.7,
+     192.5
+    ],
+    [
+     124.5,
+     192.5
+    ]
+   ]
+  },
+  {
+   "id": "S1-o2",
+   "style": "sig",
+   "points": [
+    [
+     100.7,
+     216.5
+    ],
+    [
+     137,
+     216.5
+    ]
+   ]
+  },
+  {
+   "id": "A13",
+   "style": "flow",
+   "points": [
+    [
+     100.5,
+     237.2
+    ],
+    [
+     100.5,
+     243.8
+    ]
+   ]
+  }
+ ],
+ "drawings": [
+  {
+   "id": "D-dots",
+   "x": 134.5,
+   "y": 69.5,
+   "w": 5,
+   "h": 40,
+   "description": "三行文字前各一个实心圆点，圆心 x = 137，y = 72.5、88、103.5，半径 1.4，主色相第 4 级。",
+   "svg": "<circle cx=\"2.5\" cy=\"3\" r=\"1.4\" fill=\"#005b6d\"/><circle cx=\"2.5\" cy=\"18.5\" r=\"1.4\" fill=\"#005b6d\"/><circle cx=\"2.5\" cy=\"34\" r=\"1.4\" fill=\"#005b6d\"/>"
+  },
+  {
+   "id": "D-traj",
+   "x": 107.5,
+   "y": 158,
+   "w": 74,
+   "h": 76,
+   "description": "下潜轨迹和误差椭球的示意，不带任何刻度和数值。局部坐标以 (107.5, 158) 为原点，框 74 × 76。海面：直线 (2,8)–(72,8)，主色相第 3 级，线宽 0.5。母船：船身梯形 (4,5.4)–(16,5.4)–(14.4,8)–(5.6,8)，船舱 4.4 × 2.6 的矩形左上角 (7.8,2.8)，白底墨色描边 0.5。轨迹：过 (10,10.6) (12,20) (19,31) (30,41) (41,49) (50,56) 的 Catmull‑Rom 平滑曲线，第 4 级，线宽 0.9，圆点虚线（0.1/2，圆头）。误差椭球：圆心 (50,56)，半轴 18 × 11，填第 2 级（不透明度 0.6）、描边第 4 级 0.5，带主色相光晕；内部两条虚线椭圆表示立体感：半轴 18 × 4 和 6 × 11，第 4 级 0.35，虚线 1.2/1。从圆心出发三根坐标轴（信号箭头样式）：到 (72,56)、到 (50,40)、到 (39,65)。圆心一个半径 1.3 的墨色圆点，表示推算出的位置。",
+   "svg": "<line x1=\"2\" y1=\"8\" x2=\"72\" y2=\"8\" stroke=\"#60b2c6\" stroke-width=\"0.5\" stroke-linecap=\"round\"/><path d=\"M4 5.4H16L14.4 8H5.6Z\" fill=\"#fff\" stroke=\"#111111\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><rect x=\"7.8\" y=\"2.8000000000000003\" width=\"4.4\" height=\"2.6\" fill=\"#fff\" stroke=\"#111111\" stroke-width=\"0.5\"/><path d=\"M10 10.6C10.33 12.17 10.50 16.60 12 20C13.50 23.40 16.00 27.50 19 31C22.00 34.50 26.33 38.00 30 41C33.67 44.00 37.67 46.50 41 49C44.33 51.50 48.50 54.83 50 56\" fill=\"none\" stroke=\"#005b6d\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-dasharray=\"0.1 2\"/><ellipse cx=\"50\" cy=\"56\" rx=\"18\" ry=\"11\" fill=\"#b4e2ee\" fill-opacity=\"0.6\" stroke=\"#005b6d\" stroke-width=\"0.5\" filter=\"url(#halo)\"/><ellipse cx=\"50\" cy=\"56\" rx=\"18\" ry=\"4\" fill=\"none\" stroke=\"#005b6d\" stroke-width=\"0.35\" stroke-dasharray=\"1.2 1\"/><ellipse cx=\"50\" cy=\"56\" rx=\"6\" ry=\"11\" fill=\"none\" stroke=\"#005b6d\" stroke-width=\"0.35\" stroke-dasharray=\"1.2 1\"/><path d=\"M50 56L69.79 56\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M72 56L69.4 57.1L69.4 54.9Z\" fill=\"#111111\"/><path d=\"M50 56L50 42.21\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 40L51.1 42.6L48.9 42.6Z\" fill=\"#111111\"/><path d=\"M50 56L40.71044563123934 63.60054448353145\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M39 65L40.31572740864564 62.50222871620747L41.708850547211625 64.20493477445477Z\" fill=\"#111111\"/><circle cx=\"50\" cy=\"56\" r=\"1.3\" fill=\"#111111\"/>"
+  },
+  {
+   "id": "D-grid",
+   "x": 22.5,
+   "y": 257,
+   "w": 60,
+   "h": 60,
+   "description": "概率栅格和搜索路线，全图唯一的红色在这里。局部坐标以 (22.5, 257) 为原点，60 × 60，8 × 8 格，每格 7.5。每格的概率用二维正态 p = exp(−((c − 5.2)² + (r − 2.6)²) / (2 × 1.9²)) 算（c 是列号，r 是行号，都从 0 数）；格子填主色相第 4 级，不透明度 0.8 × p，底下垫白。格线白色，线宽 0.35；外框第 4 级 0.5。搜索顺序：把 64 格按 p 从大到小排序，取前 8 格，在格子中心写上序号 1 到 8（界面字体，字号 4.5，字重 600，白色，水平居中，基线在格子中心下方 1.6）。前 8 格的（列, 行）依次是：(5,3) (5,2) (6,3) (6,2) (4,3) (4,2) (5,4) (6,4)。第 1 格（概率最高的格子）改成白底、红色描边 0.8、带红色发光，序号“1”用红色，这是搜索起点。这张图是用正态分布生成的示意，不是论文里的数据。",
+   "svg": "<rect width=\"60\" height=\"60\" fill=\"#fff\"/><rect x=\"0\" y=\"0\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.007\"/><rect x=\"7.5\" y=\"0\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.027\"/><rect x=\"15\" y=\"0\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.076\"/><rect x=\"22.5\" y=\"0\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.160\"/><rect x=\"30\" y=\"0\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.257\"/><rect x=\"37.5\" y=\"0\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.312\"/><rect x=\"45\" y=\"0\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.287\"/><rect x=\"52.5\" y=\"0\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.200\"/><rect x=\"0\" y=\"7.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.013\"/><rect x=\"7.5\" y=\"7.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.049\"/><rect x=\"15\" y=\"7.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.136\"/><rect x=\"22.5\" y=\"7.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.287\"/><rect x=\"30\" y=\"7.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.460\"/><rect x=\"37.5\" y=\"7.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.558\"/><rect x=\"45\" y=\"7.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.514\"/><rect x=\"52.5\" y=\"7.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.358\"/><rect x=\"0\" y=\"15\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.018\"/><rect x=\"7.5\" y=\"15\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.066\"/><rect x=\"15\" y=\"15\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.184\"/><rect x=\"22.5\" y=\"15\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.389\"/><rect x=\"30\" y=\"15\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.623\"/><rect x=\"37.5\" y=\"15\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.757\"/><rect x=\"45\" y=\"15\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.697\"/><rect x=\"52.5\" y=\"15\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.486\"/><rect x=\"0\" y=\"22.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.018\"/><rect x=\"7.5\" y=\"22.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.068\"/><rect x=\"15\" y=\"22.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.189\"/><rect x=\"22.5\" y=\"22.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.400\"/><rect x=\"30\" y=\"22.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.641\"/><rect x=\"37.5\" y=\"22.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.778\"/><rect x=\"45\" y=\"22.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.716\"/><rect x=\"52.5\" y=\"22.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.500\"/><rect x=\"0\" y=\"30\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.014\"/><rect x=\"7.5\" y=\"30\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.053\"/><rect x=\"15\" y=\"30\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.148\"/><rect x=\"22.5\" y=\"30\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.312\"/><rect x=\"30\" y=\"30\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.500\"/><rect x=\"37.5\" y=\"30\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.606\"/><rect x=\"45\" y=\"30\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.558\"/><rect x=\"52.5\" y=\"30\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.389\"/><rect x=\"0\" y=\"37.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.009\"/><rect x=\"7.5\" y=\"37.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.031\"/><rect x=\"15\" y=\"37.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.087\"/><rect x=\"22.5\" y=\"37.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.184\"/><rect x=\"30\" y=\"37.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.295\"/><rect x=\"37.5\" y=\"37.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.358\"/><rect x=\"45\" y=\"37.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.330\"/><rect x=\"52.5\" y=\"37.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.230\"/><rect x=\"0\" y=\"45\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.004\"/><rect x=\"7.5\" y=\"45\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.014\"/><rect x=\"15\" y=\"45\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.039\"/><rect x=\"22.5\" y=\"45\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.083\"/><rect x=\"30\" y=\"45\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.132\"/><rect x=\"37.5\" y=\"45\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.160\"/><rect x=\"45\" y=\"45\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.148\"/><rect x=\"52.5\" y=\"45\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.103\"/><rect x=\"0\" y=\"52.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.001\"/><rect x=\"7.5\" y=\"52.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.005\"/><rect x=\"15\" y=\"52.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.013\"/><rect x=\"22.5\" y=\"52.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.028\"/><rect x=\"30\" y=\"52.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.045\"/><rect x=\"37.5\" y=\"52.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.054\"/><rect x=\"45\" y=\"52.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.050\"/><rect x=\"52.5\" y=\"52.5\" width=\"7.5\" height=\"7.5\" fill=\"#005b6d\" fill-opacity=\"0.035\"/><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"60\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"0\" y1=\"0\" x2=\"60\" y2=\"0\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"7.5\" y1=\"0\" x2=\"7.5\" y2=\"60\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"0\" y1=\"7.5\" x2=\"60\" y2=\"7.5\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"15\" y1=\"0\" x2=\"15\" y2=\"60\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"0\" y1=\"15\" x2=\"60\" y2=\"15\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"22.5\" y1=\"0\" x2=\"22.5\" y2=\"60\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"0\" y1=\"22.5\" x2=\"60\" y2=\"22.5\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"30\" y1=\"0\" x2=\"30\" y2=\"60\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"0\" y1=\"30\" x2=\"60\" y2=\"30\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"37.5\" y1=\"0\" x2=\"37.5\" y2=\"60\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"0\" y1=\"37.5\" x2=\"60\" y2=\"37.5\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"45\" y1=\"0\" x2=\"45\" y2=\"60\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"0\" y1=\"45\" x2=\"60\" y2=\"45\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"52.5\" y1=\"0\" x2=\"52.5\" y2=\"60\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"0\" y1=\"52.5\" x2=\"60\" y2=\"52.5\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"60\" y1=\"0\" x2=\"60\" y2=\"60\" stroke=\"#fff\" stroke-width=\"0.35\"/><line x1=\"0\" y1=\"60\" x2=\"60\" y2=\"60\" stroke=\"#fff\" stroke-width=\"0.35\"/><rect width=\"60\" height=\"60\" fill=\"none\" stroke=\"#005b6d\" stroke-width=\"0.5\"/><rect x=\"37.5\" y=\"22.5\" width=\"7.5\" height=\"7.5\" fill=\"#fff\" stroke=\"#d2161e\" stroke-width=\"0.8\" filter=\"url(#glow)\"/><text x=\"41.25\" y=\"27.85\" text-anchor=\"middle\" font-size=\"4.5\" font-weight=\"600\" fill=\"#d2161e\">1</text><text x=\"41.25\" y=\"20.35\" text-anchor=\"middle\" font-size=\"4.5\" font-weight=\"600\" fill=\"#fff\">2</text><text x=\"48.75\" y=\"27.85\" text-anchor=\"middle\" font-size=\"4.5\" font-weight=\"600\" fill=\"#fff\">3</text><text x=\"48.75\" y=\"20.35\" text-anchor=\"middle\" font-size=\"4.5\" font-weight=\"600\" fill=\"#fff\">4</text><text x=\"33.75\" y=\"27.85\" text-anchor=\"middle\" font-size=\"4.5\" font-weight=\"600\" fill=\"#fff\">5</text><text x=\"33.75\" y=\"20.35\" text-anchor=\"middle\" font-size=\"4.5\" font-weight=\"600\" fill=\"#fff\">6</text><text x=\"41.25\" y=\"35.35\" text-anchor=\"middle\" font-size=\"4.5\" font-weight=\"600\" fill=\"#fff\">7</text><text x=\"48.75\" y=\"35.35\" text-anchor=\"middle\" font-size=\"4.5\" font-weight=\"600\" fill=\"#fff\">8</text>"
+  },
+  {
+   "id": "D-pt",
+   "x": 96.5,
+   "y": 258.5,
+   "w": 81,
+   "h": 44,
+   "description": "找到的概率随时间变化的曲线，只表示形状，不带刻度。局部坐标以 (96.5, 258.5) 为原点，框 81 × 44。横轴：信号箭头 (12,37)→(80,37)；纵轴：(12,37)→(12,2)。曲线 P(t) = 1 − 0.5·e^(−0.5t)，t 从 0 到 10，x = 12 + 6.4 t，y = 37 − 29 P；第 4 级，线宽 1。曲线下方到横轴的区域填第 2 级（不透明度 0.45）。P = 1 处一条水平虚线 (12,8)–(77,8)，次要灰 0.35，虚线 1.2/1，左端标数字“1”（公式字体，字号 4.6，右对齐到 x = 9.5）。公式“P(t) = 1 − a e^(−kt)”放在 (44, 28.5)，公式字体，字号 5.6，变量斜体，指数上标。图上不写 a 和 k 的数值。",
+   "svg": "<line x1=\"12\" y1=\"8\" x2=\"77\" y2=\"8\" stroke=\"#6e6e73\" stroke-width=\"0.35\" stroke-dasharray=\"1.2 1\"/><path d=\"M12.00 22.50L15.20 19.29L18.40 16.79L21.60 14.85L24.80 13.33L28.00 12.15L31.20 11.24L34.40 10.52L37.60 9.96L40.80 9.53L44.00 9.19L47.20 8.93L50.40 8.72L53.60 8.56L56.80 8.44L60.00 8.34L63.20 8.27L66.40 8.21L69.60 8.16L72.80 8.13L76.00 8.10L76 37L12 37Z\" fill=\"#b4e2ee\" fill-opacity=\"0.45\"/><path d=\"M12.00 22.50L15.20 19.29L18.40 16.79L21.60 14.85L24.80 13.33L28.00 12.15L31.20 11.24L34.40 10.52L37.60 9.96L40.80 9.53L44.00 9.19L47.20 8.93L50.40 8.72L53.60 8.56L56.80 8.44L60.00 8.34L63.20 8.27L66.40 8.21L69.60 8.16L72.80 8.13L76.00 8.10\" fill=\"none\" stroke=\"#005b6d\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 37L77.79 37\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M80 37L77.4 38.1L77.4 35.9Z\" fill=\"#111111\"/><path d=\"M12 37L12 4.21\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 2L13.1 4.6L10.9 4.6Z\" fill=\"#111111\"/><text x=\"44\" y=\"28.5\" font-family=\"'STIX Two Math','Cambria Math','Times New Roman',serif\" font-size=\"5.6\" text-anchor=\"start\" fill=\"#111111\"><tspan font-style=\"italic\">P</tspan><tspan>(</tspan><tspan font-style=\"italic\">t</tspan><tspan>) = 1 − </tspan><tspan font-style=\"italic\">a</tspan><tspan font-style=\"italic\"> e</tspan><tspan font-size=\"3.808\" dy=\"-2.1279999999999997\" font-style=\"italic\">−kt</tspan><tspan dy=\"2.1279999999999997\" font-size=\"1.68\"> </tspan></text><text x=\"9.5\" y=\"9.8\" font-family=\"'STIX Two Math','Cambria Math','Times New Roman',serif\" font-size=\"4.6\" text-anchor=\"end\" fill=\"#111111\"><tspan>1</tspan></text>"
+  },
+  {
+   "id": "D-pick",
+   "x": 247,
+   "y": 173.5,
+   "w": 30.5,
+   "h": 44.5,
+   "description": "四行“三选一”的小图，每行对着一类装备。局部坐标以 (247, 173.5) 为原点；第 i 行（i = 0…3）的中线 y = 5 + 11.5 i。每行：三个 4 × 4 的白底小方块（圆角 0.8，描边第 4 级 0.45），左边缘在 x = 0、5.6、11.2；一根信号箭头从 x = 17.2 到 23.6；一个 4.8 × 4.8 的方块（圆角 1，填第 3 级、描边第 4 级 0.5），左边缘 x = 25.4。三个候选方块长得完全一样，不要让其中某一个显得被选中。",
+   "svg": "<rect x=\"0\" y=\"3\" width=\"4\" height=\"4\" rx=\"0.8\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.45\"/><rect x=\"5.6\" y=\"3\" width=\"4\" height=\"4\" rx=\"0.8\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.45\"/><rect x=\"11.2\" y=\"3\" width=\"4\" height=\"4\" rx=\"0.8\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.45\"/><path d=\"M17.2 5L21.39 5\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M23.6 5L21 6.1L21 3.9Z\" fill=\"#111111\"/><rect x=\"25.4\" y=\"2.6\" width=\"4.8\" height=\"4.8\" rx=\"1\" fill=\"#60b2c6\" stroke=\"#005b6d\" stroke-width=\"0.5\"/><rect x=\"0\" y=\"14.5\" width=\"4\" height=\"4\" rx=\"0.8\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.45\"/><rect x=\"5.6\" y=\"14.5\" width=\"4\" height=\"4\" rx=\"0.8\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.45\"/><rect x=\"11.2\" y=\"14.5\" width=\"4\" height=\"4\" rx=\"0.8\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.45\"/><path d=\"M17.2 16.5L21.39 16.5\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M23.6 16.5L21 17.6L21 15.4Z\" fill=\"#111111\"/><rect x=\"25.4\" y=\"14.1\" width=\"4.8\" height=\"4.8\" rx=\"1\" fill=\"#60b2c6\" stroke=\"#005b6d\" stroke-width=\"0.5\"/><rect x=\"0\" y=\"26\" width=\"4\" height=\"4\" rx=\"0.8\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.45\"/><rect x=\"5.6\" y=\"26\" width=\"4\" height=\"4\" rx=\"0.8\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.45\"/><rect x=\"11.2\" y=\"26\" width=\"4\" height=\"4\" rx=\"0.8\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.45\"/><path d=\"M17.2 28L21.39 28\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M23.6 28L21 29.1L21 26.9Z\" fill=\"#111111\"/><rect x=\"25.4\" y=\"25.6\" width=\"4.8\" height=\"4.8\" rx=\"1\" fill=\"#60b2c6\" stroke=\"#005b6d\" stroke-width=\"0.5\"/><rect x=\"0\" y=\"37.5\" width=\"4\" height=\"4\" rx=\"0.8\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.45\"/><rect x=\"5.6\" y=\"37.5\" width=\"4\" height=\"4\" rx=\"0.8\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.45\"/><rect x=\"11.2\" y=\"37.5\" width=\"4\" height=\"4\" rx=\"0.8\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.45\"/><path d=\"M17.2 39.5L21.39 39.5\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M23.6 39.5L21 40.6L21 38.4Z\" fill=\"#111111\"/><rect x=\"25.4\" y=\"37.1\" width=\"4.8\" height=\"4.8\" rx=\"1\" fill=\"#60b2c6\" stroke=\"#005b6d\" stroke-width=\"0.5\"/>"
+  },
+  {
+   "id": "D-form",
+   "x": 195.5,
+   "y": 285,
+   "w": 82,
+   "h": 20,
+   "description": "领航者—跟随者编队的示意，不表示具体数量。局部坐标以 (195.5, 285) 为原点，框 82 × 20。潜水器用一个纺锤形表示：长 12、最宽处约 4.8（两段三次贝塞尔，见样图）。领航者中心 (64,10)，填第 3 级；两艘跟随者中心 (33,4.5) 和 (33,15.5)，白底；描边都是第 4 级 0.5。领航者到两艘跟随者各一条反馈样式的虚线；每艘跟随者后面再接一段虚线到 x = 9，末端三个半径 0.7 的小圆点（x = 3、6、9），表示后面还有。",
+   "svg": "<path d=\"M58 10L33 4.5M58 10L33 15.5M33 4.5L9 4.5M33 15.5L9 15.5\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"0.45\" stroke-dasharray=\"1.6 1.2\"/><path d=\"M58 10C58 6.8 67 6.8 70 10C67 13.2 58 13.2 58 10Z\" fill=\"#60b2c6\" stroke=\"#005b6d\" stroke-width=\"0.5\"/><path d=\"M27 4.5C27 1.2999999999999998 36 1.2999999999999998 39 4.5C36 7.7 27 7.7 27 4.5Z\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.5\"/><path d=\"M27 15.5C27 12.3 36 12.3 39 15.5C36 18.7 27 18.7 27 15.5Z\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.5\"/><circle cx=\"3\" cy=\"4.5\" r=\"0.7\" fill=\"#005b6d\"/><circle cx=\"3\" cy=\"15.5\" r=\"0.7\" fill=\"#005b6d\"/><circle cx=\"6\" cy=\"4.5\" r=\"0.7\" fill=\"#005b6d\"/><circle cx=\"6\" cy=\"15.5\" r=\"0.7\" fill=\"#005b6d\"/><circle cx=\"9\" cy=\"4.5\" r=\"0.7\" fill=\"#005b6d\"/><circle cx=\"9\" cy=\"15.5\" r=\"0.7\" fill=\"#005b6d\"/>"
+  },
+  {
+   "id": "D-sens",
+   "x": 19.5,
+   "y": 361.5,
+   "w": 34,
+   "h": 27,
+   "description": "母船位置偏移的示意。局部坐标以 (19.5, 361.5) 为原点，框 34 × 27。三艘母船（画法同 D-traj 的母船）中心 x = 6.5、17、27.5，船身上沿 y = 11：中间一艘填第 2 级、描边第 4 级；两侧两艘白底、次要灰虚线描边，表示偏移后的位置。海面线 (1,13.6)–(33,13.6) 第 3 级 0.5。下面一根两端带箭头的信号线 (3,20)–(31,20)。",
+   "svg": "<path d=\"M0.5 11H12.5L10.9 13.6H2.0999999999999996Z\" fill=\"#fff\" stroke=\"#6e6e73\" stroke-width=\"0.5\" stroke-linejoin=\"round\" stroke-dasharray=\"1.2 1\"/><rect x=\"4.3\" y=\"8.4\" width=\"4.4\" height=\"2.6\" fill=\"#fff\" stroke=\"#6e6e73\" stroke-width=\"0.5\" stroke-dasharray=\"1.2 1\"/><path d=\"M21.5 11H33.5L31.9 13.6H23.1Z\" fill=\"#fff\" stroke=\"#6e6e73\" stroke-width=\"0.5\" stroke-linejoin=\"round\" stroke-dasharray=\"1.2 1\"/><rect x=\"25.3\" y=\"8.4\" width=\"4.4\" height=\"2.6\" fill=\"#fff\" stroke=\"#6e6e73\" stroke-width=\"0.5\" stroke-dasharray=\"1.2 1\"/><path d=\"M11 11H23L21.4 13.6H12.6Z\" fill=\"#b4e2ee\" stroke=\"#005b6d\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><rect x=\"14.8\" y=\"8.4\" width=\"4.4\" height=\"2.6\" fill=\"#b4e2ee\" stroke=\"#005b6d\" stroke-width=\"0.5\"/><line x1=\"1\" y1=\"13.6\" x2=\"33\" y2=\"13.6\" stroke=\"#60b2c6\" stroke-width=\"0.5\" stroke-linecap=\"round\"/><path d=\"M5.21 20L28.79 20\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M31 20L28.4 21.1L28.4 18.9Z\" fill=\"#111111\"/><path d=\"M3 20L5.6 18.9L5.6 21.1Z\" fill=\"#111111\"/>"
+  },
+  {
+   "id": "D-memo",
+   "x": 156.5,
+   "y": 362.5,
+   "w": 20,
+   "h": 25,
+   "description": "一页文件的图标。局部坐标以 (156.5, 362.5) 为原点，框 20 × 25。纸：(2,1)–(13,1)–(18,6)–(18,24)–(2,24)，白底，描边第 4 级 0.6；折角 (13,1)–(13,6)–(18,6) 填第 2 级。四行字用横线表示：y = 10、13.5、17、20.5，从 x = 5 到 15（最后一行到 11），第 3 级，线宽 0.7，圆头。",
+   "svg": "<path d=\"M2 1H13L18 6V24H2Z\" fill=\"#fff\" stroke=\"#005b6d\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M13 1V6H18\" fill=\"#b4e2ee\" stroke=\"#005b6d\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><line x1=\"5\" y1=\"10\" x2=\"15\" y2=\"10\" stroke=\"#60b2c6\" stroke-width=\"0.7\" stroke-linecap=\"round\"/><line x1=\"5\" y1=\"13.5\" x2=\"15\" y2=\"13.5\" stroke=\"#60b2c6\" stroke-width=\"0.7\" stroke-linecap=\"round\"/><line x1=\"5\" y1=\"17\" x2=\"15\" y2=\"17\" stroke=\"#60b2c6\" stroke-width=\"0.7\" stroke-linecap=\"round\"/><line x1=\"5\" y1=\"20.5\" x2=\"11\" y2=\"20.5\" stroke=\"#60b2c6\" stroke-width=\"0.7\" stroke-linecap=\"round\"/>"
+  }
+ ],
+ "assets": [
+  {
+   "id": "M-01",
+   "x": 16.5,
+   "y": 58.5,
+   "w": 110,
+   "h": 64
+  },
+  {
+   "id": "M-02",
+   "x": 195.5,
+   "y": 173.5,
+   "w": 10,
+   "h": 10
+  },
+  {
+   "id": "M-03",
+   "x": 195.5,
+   "y": 185,
+   "w": 10,
+   "h": 10
+  },
+  {
+   "id": "M-04",
+   "x": 195.5,
+   "y": 196.5,
+   "w": 10,
+   "h": 10
+  },
+  {
+   "id": "M-05",
+   "x": 195.5,
+   "y": 208,
+   "w": 10,
+   "h": 10
+  }
+ ],
+ "footer": {
+  "signature": {
+   "zh": "Qiming Liu · MCM 2024，B 题",
+   "en": "Qiming Liu · MCM 2024, Problem B",
+   "de": "Qiming Liu · MCM 2024, Aufgabe B"
+  },
+  "legend": [
+   "flow",
+   "sig"
+  ]
+ }
+}

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Figure check</title>
+<!--
+  Measures the A3 figures in a real browser: docs/design/figure-spec.md §15, items 3, 9, 10 and 12.
+  Measures the other sheets of each project too ("flaws and fixes", the demo videos): laid out
+  at the fixed size of a sheet they must end above the bottom margin and stay within the side
+  margins (docs/design/visual-spec.md §7.10, §9.2). What does not fit would be cut off by the
+  edge of the paper.
+  Not part of the site; nothing links here.
+
+  Serve the repository root over http and open
+      tools/figure-check.html                          all figures, all languages, with a report
+      tools/figure-check.html?fig=unicycle&lang=de     one sheet as wide as the window (for screenshots)
+      …&detail=outline                                 grey blocks instead of the illustrations
+      …&detail=zoom                                    the large illustrations of the enlarged sheet
+  or run   node tools/check-figures.mjs   which does the first of these in a headless browser.
+-->
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+  html, body { margin: 0; background: #fff; overflow: visible; }
+  body { font: 14px/1.5 var(--font-ui); }
+  #report { margin: 0; padding: 16px 20px; white-space: pre-wrap; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  #report.bad { color: #b90e0c; }
+  .one { position: relative; width: 100%; aspect-ratio: 297 / 420; }
+  .all .one { width: 1188px; margin: 0 20px 40px; box-shadow: 0 0 0 1px rgba(17, 17, 17, .12); }
+  .all h2 { margin: 24px 20px 8px; font: 600 14px/1.5 var(--font-ui); }
+  .all .one.leafed { height: 1680px; aspect-ratio: auto; overflow: hidden; }
+  .single #report { display: none; }
+</style>
+</head>
+<body>
+<pre id="report">Measuring…</pre>
+<div id="sheets"></div>
+<script type="module">
+import { PROJECTS } from '../assets/js/content/projects.js';
+import { NOTES } from '../assets/js/content/notes.js';
+import { VIDEOS } from '../assets/js/content/videos.js';
+import { STRINGS } from '../assets/js/content/strings.js';
+import { translate } from '../assets/js/lib/i18n.js';
+import { mountFigure } from '../assets/js/ui/figures.js';
+import { notesCanvas, reelCanvas } from '../assets/js/ui/leaves.js';
+import { tagWidth, textIn, LEVELS, UNIT, CANVAS } from '../assets/js/lib/figure-build.js';
+
+const LANGS = ['zh', 'en', 'de'];
+const TIGHT = 0.94;   // a line may fill this much of its box (§15.3)
+const SLACK = 0.4;    // px at the fixed layout size: rounding, not overflow
+const TOUCH = 0.3;    // canvas units two things may share before it counts as overlapping
+const SHEET = { width: 1188, bottom: 1680 - 84, side: 84 }; // the other sheets: where their content must end (visual-spec.md §7.10)
+const query = new URLSearchParams(location.search);
+const only = query.get('fig');
+const detail = query.get('detail') ?? 'page';
+const sheets = document.getElementById('sheets');
+const out = document.getElementById('report');
+document.body.className = only ? 'single' : 'all';
+
+const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+const overlap = (a, b, by = TOUCH) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > by && Math.min(a.b, b.b) - Math.max(a.t, b.t) > by;
+const inside = (a, b, by = TOUCH) => a.l >= b.l - by && a.r <= b.r + by && a.t >= b.t - by && a.b <= b.b + by;
+const rectOf = o => ({ l: o.x, t: o.y, r: o.x + o.w, b: o.y + o.h });
+const short = s => s.replace(/\n/g, '⏎').slice(0, 36);
+
+async function measure(project, lang, mount, data) {
+  const result = { fig: project.id, lang, overflow: [], tight: [], overlap: [], tags: [], images: [], crossed: [], words: '' };
+  const fig = mount.querySelector('.fig');
+  if (!fig) { result.overflow.push('the figure did not draw'); return result; }
+  const box = fig.getBoundingClientRect();
+  const k = box.width / CANVAS[0]; // screen px per canvas unit
+  const units = r => ({ l: (r.left - box.left) / k, t: (r.top - box.top) / k, r: (r.right - box.left) / k, b: (r.bottom - box.top) / k });
+
+  // 3. Each text: the right words, every line within 94 % of its box, the whole within its height.
+  const inks = [];
+  const boxes = [...fig.querySelectorAll('.fig-t')].filter(el => !el.dataset.id.endsWith('-ph'));
+  if (boxes.length !== data.texts.length) result.overflow.push(`${boxes.length} texts on the sheet, ${data.texts.length} in the data`);
+  boxes.forEach((el, i) => {
+    const t = data.texts[i];
+    const outer = el.getBoundingClientRect();
+    const inner = el.firstElementChild.getBoundingClientRect();
+    const label = `${t.id} "${short(el.textContent)}"`;
+    if (el.textContent !== textIn(t.text, lang)) result.overflow.push(`${label}: text differs from the data`);
+    const scale = k / UNIT;
+    const dx = (inner.width - outer.width) / scale;
+    const dy = (inner.height - outer.height) / scale;
+    const fill = inner.width / outer.width;
+    if (dx > SLACK || dy > SLACK) result.overflow.push(`${label}: ${(fill * 100).toFixed(0)}% of the width, ${(inner.height / outer.height * 100).toFixed(0)}% of the height`);
+    else if (fill > TIGHT) result.tight.push(`${label}: ${(fill * 100).toFixed(1)}%`);
+    // Where the letters are: the line boxes without the leading above and below.
+    const [size, lineHeight] = LEVELS[t.level];
+    const lead = (lineHeight - size) / 2;
+    const u = units(inner);
+    inks.push({ id: t.id, label, l: u.l, r: u.r, t: u.t + lead, b: u.b - lead });
+  });
+
+  // 10. Nothing overlaps: texts with each other, with illustrations, with the edge of a block or chip, with a line.
+  for (let i = 0; i < inks.length; i++) {
+    for (let j = i + 1; j < inks.length; j++) if (overlap(inks[i], inks[j])) result.overlap.push(`${inks[i].label} and ${inks[j].label}`);
+    for (const a of data.assets) if (overlap(inks[i], rectOf(a))) result.overlap.push(`${inks[i].label} and illustration ${a.id}`);
+    for (const s of data.shapes) {
+      const r = rectOf(s);
+      if (overlap(inks[i], r) && !inside(inks[i], r)) result.overlap.push(`${inks[i].label} crosses the edge of ${s.type} ${s.id}`);
+    }
+    for (const a of data.arrows) {
+      const half = a.style === 'flow' ? 2.7 : 0.3;
+      for (let p = 1; p < a.points.length; p++) {
+        const [x1, y1] = a.points[p - 1];
+        const [x2, y2] = a.points[p];
+        if (x1 !== x2 && y1 !== y2) continue; // slanted lines are leaders inside drawings; not checked
+        const across = x1 === x2 ? [half, 0] : [0, half]; // the width of the line, not its length
+        const seg = { l: Math.min(x1, x2) - across[0], r: Math.max(x1, x2) + across[0], t: Math.min(y1, y2) - across[1], b: Math.max(y1, y2) + across[1] };
+        if (overlap(inks[i], seg)) { result.overlap.push(`${inks[i].label} and line ${a.id}`); break; }
+      }
+    }
+  }
+
+  // Not a failure, but worth a look: a text lying across a line of one of the code-drawn pictures.
+  // (Labels are often meant to sit close to what they name, so this is only listed.)
+  const drawn = [...fig.querySelectorAll('svg > g *')].filter(el => el instanceof SVGGeometryElement && getComputedStyle(el).stroke !== 'none')
+    .map(el => ({ el, box: units(el.getBoundingClientRect()), inverse: el.getScreenCTM().inverse() }));
+  for (const ink of inks) {
+    const band = { l: ink.l + 0.4, r: ink.r - 0.4, t: ink.t + (ink.b - ink.t) * 0.3, b: ink.b - (ink.b - ink.t) * 0.3 };
+    if (band.r <= band.l) continue;
+    const near = drawn.filter(d => overlap(band, d.box, 0));
+    let hits = 0;
+    for (const d of near) {
+      let crossed = false;
+      for (let x = band.l; x <= band.r && !crossed; x += 0.4) {
+        for (const y of [band.t, (band.t + band.b) / 2, band.b]) {
+          const at = new DOMPoint(box.left + x * k, box.top + y * k).matrixTransform(d.inverse);
+          if (d.el.isPointInStroke(at)) { crossed = true; break; }
+        }
+      }
+      if (crossed) hits++;
+    }
+    if (hits) result.crossed.push(`${ink.label} lies across ${hits} drawn line${hits > 1 ? 's' : ''}`);
+  }
+
+  // 12. Stage tags are as wide as their text in this language.
+  for (const el of fig.querySelectorAll('.fig-t[data-tag]')) {
+    const tag = [...fig.querySelectorAll('path[data-tag]')].find(path => path.dataset.tag === el.dataset.tag);
+    const stage = data.containers.find(c => c.id === el.dataset.tag);
+    const want = tagWidth(units(el.firstElementChild.getBoundingClientRect()).r, stage.x);
+    const have = tag.getBBox().width;
+    if (Math.abs(have - want) > 0.26) result.tags.push(`${el.dataset.tag}: tag is ${have.toFixed(2)} wide, its text needs ${want}`);
+    if (want > stage.w) result.tags.push(`${el.dataset.tag}: the tag is wider than its stage`);
+  }
+
+  // 9. Every illustration loads, and is drawn whole.
+  for (const image of fig.querySelectorAll('image')) {
+    const href = image.getAttribute('href');
+    const loaded = await new Promise(resolve => {
+      const probe = new Image();
+      probe.onload = () => resolve(probe.naturalWidth > 0);
+      probe.onerror = () => resolve(false);
+      probe.src = href;
+    });
+    if (!loaded) result.images.push(`${href.split('/').pop()} does not load`);
+    if (image.getAttribute('preserveAspectRatio') !== 'xMidYMid meet') result.images.push(`${href.split('/').pop()} would be cropped or stretched`);
+  }
+  result.missing = [...fig.querySelectorAll('.fig-t')].filter(el => el.dataset.id.endsWith('-ph')).map(el => el.dataset.id.slice(0, -3));
+  return result;
+}
+
+/**
+ * A sheet of text or of video covers, at its fixed size: how far down its content reaches,
+ * and whether anything is wider than its place or sticks out at the sides.
+ */
+function measureLeaf(canvas, rows) {
+  const problems = [];
+  const box = canvas.getBoundingClientRect();
+  if (Math.abs(box.width - SHEET.width) > 0.5) problems.push(`the sheet is ${box.width.toFixed(1)} px wide here, not ${SHEET.width}: nothing can be measured`);
+  const last = [...canvas.querySelectorAll(rows)].at(-1);
+  if (!last) return { used: 0, problems: ['nothing on the sheet'] };
+  const used = Math.ceil(last.getBoundingClientRect().bottom - box.top);
+  if (used > SHEET.bottom) problems.push(`the content ends at ${used}, the limit is ${SHEET.bottom}: ${used - SHEET.bottom} too far down`);
+  for (const el of canvas.querySelectorAll('p, .doc-cols span, .clip-cap, .clip-time, .clip-cover')) {
+    const r = el.getBoundingClientRect();
+    const words = short(el.textContent.trim()) || el.className;
+    if (el.scrollWidth > el.clientWidth + 1) problems.push(`"${words}" is ${el.scrollWidth - el.clientWidth} px wider than its place`);
+    else if (r.left < box.left + SHEET.side - SLACK || r.right > box.right - SHEET.side + SLACK) problems.push(`"${words}" sticks out into the side margin`);
+  }
+  return { used, problems };
+}
+
+const results = [];
+const leaves = []; // the other sheets: { fig, lang, sheet, used, problems }
+try {
+  // Measured in the fonts of the site, not in whatever stands in for them while they load:
+  // every face is fetched before anything is drawn (docs/design/typography.md §8.3). All of
+  // them, whether a text here needs them or not: a font that starts loading while the sheets
+  // are being measured would change widths under the ruler.
+  const faces = [...document.fonts].filter(face => /^["']?Site /.test(face.family));
+  if (faces.length < 5) throw new Error('the fonts of the site are not declared here (assets/css/fonts.css)');
+  await Promise.all(faces.map(face => face.load())); // fails if one of them cannot be fetched
+  const wanted = PROJECTS.filter(p => !only || p.id === only);
+  if (!wanted.length) throw new Error(`No project "${only}". Known: ${PROJECTS.map(p => p.id).join(', ')}`);
+  const jobs = [];
+  for (const project of wanted) {
+    for (const lang of only ? [query.get('lang') ?? 'zh'] : LANGS) {
+      if (!only) sheets.append(Object.assign(document.createElement('h2'), { textContent: `${project.id} · ${lang}` }));
+      const holder = Object.assign(document.createElement('div'), { className: 'one' });
+      const mount = Object.assign(document.createElement('div'), { className: 'sheet-art' });
+      const words = document.createElement('p');
+      words.className = 'vh';
+      holder.append(mount, words);
+      sheets.append(holder);
+      jobs.push({ project, lang, mount, words, drawn: mountFigure(mount, project, lang, { detail, describe: words }) });
+    }
+  }
+  await Promise.all(jobs.map(job => job.drawn));
+  await document.fonts.ready;
+  await frame();
+  for (const job of jobs) {
+    const { data } = await import(`../assets/js/figures/${job.project.figure}.js`);
+    const result = await measure(job.project, job.lang, job.mount, data);
+    result.words = job.words.textContent;
+    if (!result.words) result.overflow.push('no description for screen readers');
+    results.push(result);
+  }
+  // The second and third sheet of every project, in every language.
+  if (!only) {
+    for (const project of PROJECTS) {
+      for (const lang of LANGS) {
+        const t = (key, vars) => translate(STRINGS, key, lang, vars);
+        const others = [
+          NOTES[project.id]?.length && ['notes', () => notesCanvas(NOTES[project.id], lang, t), '.doc-item'],
+          VIDEOS[project.id]?.length && ['demos', () => reelCanvas(VIDEOS[project.id], lang, t), '.clip'],
+        ].filter(Boolean);
+        for (const [sheet, build, rows] of others) {
+          sheets.append(Object.assign(document.createElement('h2'), { textContent: `${project.id} · ${lang} · ${sheet}` }));
+          // Kept in the page below the report, at the fixed size, to be looked at.
+          const holder = Object.assign(document.createElement('div'), { className: 'one leafed' });
+          const canvas = build();
+          holder.append(canvas);
+          sheets.append(holder);
+          leaves.push({ fig: project.id, lang, sheet, canvas, rows });
+        }
+      }
+    }
+    await frame(); // the covers need not have arrived: their boxes have a fixed shape
+    for (const leaf of leaves) {
+      Object.assign(leaf, measureLeaf(leaf.canvas, leaf.rows));
+      delete leaf.canvas;
+      delete leaf.rows;
+    }
+  }
+} catch (error) {
+  results.push({ fig: only ?? '*', lang: '-', overflow: [`the check itself failed: ${error.message}`], tight: [], overlap: [], tags: [], images: [], crossed: [], missing: [] });
+}
+
+const count = key => results.reduce((sum, r) => sum + r[key].length, 0);
+const leafProblems = leaves.reduce((sum, leaf) => sum + (leaf.problems?.length ?? 1), 0);
+const failed = count('overflow') + count('overlap') + count('tags') + count('images') + leafProblems;
+const lines = [];
+for (const r of results) {
+  const problems = [...r.overflow.map(s => `OVERFLOW ${s}`), ...r.overlap.map(s => `OVERLAP  ${s}`), ...r.tags.map(s => `TAG      ${s}`), ...r.images.map(s => `IMAGE    ${s}`)];
+  lines.push(`${problems.length ? '✖' : r.tight.length ? '!' : '✔'} ${r.fig} ${r.lang}: ${r.overflow.length} overflow, ${r.overlap.length} overlap, ${r.tags.length + r.images.length} other, ${r.tight.length} over 94%${r.missing?.length ? `, grey blocks for ${r.missing.join(' ')}` : ''}`);
+  for (const p of problems) lines.push(`    ${p}`);
+  for (const t of r.tight) lines.push(`    over 94%  ${t}`);
+  for (const c of r.crossed) lines.push(`    note      ${c}`);
+}
+if (leaves.length) lines.push('');
+for (const leaf of leaves) {
+  const problems = leaf.problems ?? ['was not measured'];
+  lines.push(`${problems.length ? '✖' : '✔'} ${leaf.fig} ${leaf.lang}, ${leaf.sheet}: ends at ${leaf.used ?? '?'} of ${SHEET.bottom}`);
+  for (const problem of problems) lines.push(`    TOO MUCH ${problem}`);
+}
+lines.push('', failed ? `${failed} problem(s).` : `No overflow, no overlap, every tag fitted, every illustration loaded (${results.length} figures); every other sheet ends above its bottom margin and within its side margins (${leaves.length} sheets).`);
+if (count('crossed')) lines.push(`${count('crossed')} note(s): a text lies across a line of a code-drawn picture. Not counted as a problem; for the designer to judge.`);
+if (count('tight')) lines.push(`${count('tight')} line(s) fill more than 94% of their box (figure-spec.md §15.3).`);
+out.textContent = lines.join('\n');
+out.classList.toggle('bad', failed + count('tight') > 0);
+// For tools/check-figures.mjs, which reads the finished page.
+const data = document.createElement('script');
+data.type = 'application/json';
+data.id = 'result';
+data.textContent = JSON.stringify({ done: true, failed, tight: count('tight'), results, leaves }).replace(/</g, '\\u003c');
+document.body.append(data);
+document.documentElement.dataset.done = failed ? 'failed' : count('tight') ? 'tight' : 'ok';
+</script>
+</body>
+</html>

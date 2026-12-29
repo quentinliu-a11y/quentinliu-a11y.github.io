@@ -1,0 +1,2094 @@
+{
+ "id": "unicycle",
+ "hue": 255,
+ "tints": {
+  "t1": "#e4f0ff",
+  "t2": "#c4dbfa",
+  "t3": "#80a7d9",
+  "t4": "#2e517d"
+ },
+ "canvas": [
+  297,
+  420
+ ],
+ "year": "2024",
+ "brief": "两只飞轮管左右、一只行进轮管前后，三条串级回路在 1 ms 定时中断里按不同周期运行，让独轮车站稳、听遥控，还能把遥控走过的路线自己重走一遍。",
+ "page": {
+  "title": {
+   "zh": "自平衡独轮车控制系统",
+   "en": "Control system for a self‑balancing unicycle",
+   "de": "Regelung eines selbst­balancierenden Einrads"
+  },
+  "short": {
+   "zh": "自平衡独轮车",
+   "en": "Self‑balancing unicycle",
+   "de": "Balancierendes Einrad"
+  },
+  "blurb": {
+   "zh": "两只飞轮管左右平衡，一只行进轮管前后平衡。三条串级 PID 回路由 1 ms 定时中断分频运行。它可以用 LoRa 遥控驾驶，也可以先遥控走一遍，再按编码器里程和陀螺航向自己重走。",
+   "en": "Two flywheels balance this unicycle side to side, one drive wheel fore and aft. Three PID cascades run at different rates off a 1 ms timer interrupt. It can be driven by LoRa remote, or taught a route once and left to retrace it from odometry and gyro heading.",
+   "de": "Zwei Schwungräder balancieren das Einrad seitlich, das Antriebsrad in Fahrtrichtung. Drei PID‑Kaskaden laufen in Vielfachen eines 1‑ms‑Timerinterrupts. Es wird per LoRa ferngesteuert oder fährt eine eingelernte Strecke nach Odometrie und Gyro‑Kurs selbst ab."
+  },
+  "facts": [
+   {
+    "zh": "2024",
+    "en": "2024",
+    "de": "2024"
+   },
+   {
+    "zh": "嵌入式 C · 串级 PID · 示教与回放",
+    "en": "Embedded C · cascaded PID · teach and repeat",
+    "de": "Embedded C · PID‑Kaskadenregelung · Einlernen und Nachfahren"
+   },
+   {
+    "zh": "Infineon AURIX TC377TP · IMU660RA · LoRa",
+    "en": "Infineon AURIX TC377TP · IMU660RA · LoRa",
+    "de": "Infineon AURIX TC377TP · IMU660RA · LoRa"
+   }
+  ],
+  "links": [
+   {
+    "kind": "code",
+    "url": "https://github.com/quentinliu-a11y/Unicycle_PID_Control_System"
+   }
+  ]
+ },
+ "containers": [
+  {
+   "id": "P1",
+   "level": "panel",
+   "parent": null,
+   "x": 12,
+   "y": 43,
+   "w": 273,
+   "h": 80
+  },
+  {
+   "id": "S1",
+   "level": "stage",
+   "parent": "P1",
+   "x": 71.5,
+   "y": 58.5,
+   "w": 120,
+   "h": 60
+  },
+  {
+   "id": "MCU",
+   "level": "card",
+   "parent": "P1",
+   "x": 200.5,
+   "y": 66.5,
+   "w": 30,
+   "h": 44
+  },
+  {
+   "id": "S2",
+   "level": "stage",
+   "parent": "P1",
+   "x": 239.5,
+   "y": 58.5,
+   "w": 41,
+   "h": 60
+  },
+  {
+   "id": "P2",
+   "level": "panel",
+   "parent": null,
+   "x": 12,
+   "y": 129,
+   "w": 273,
+   "h": 192
+  },
+  {
+   "id": "RUL",
+   "level": "card",
+   "parent": "P2",
+   "x": 16.5,
+   "y": 144.5,
+   "w": 264,
+   "h": 14.5
+  },
+  {
+   "id": "R1",
+   "level": "stage",
+   "parent": "P2",
+   "x": 16.5,
+   "y": 163.5,
+   "w": 264,
+   "h": 48,
+   "number": "1"
+  },
+  {
+   "id": "R2",
+   "level": "stage",
+   "parent": "P2",
+   "x": 16.5,
+   "y": 216,
+   "w": 264,
+   "h": 48,
+   "number": "2"
+  },
+  {
+   "id": "R3",
+   "level": "stage",
+   "parent": "P2",
+   "x": 16.5,
+   "y": 268.5,
+   "w": 264,
+   "h": 48,
+   "number": "3"
+  },
+  {
+   "id": "P3",
+   "level": "panel",
+   "parent": null,
+   "x": 12,
+   "y": 327,
+   "w": 273,
+   "h": 69
+  },
+  {
+   "id": "ST",
+   "level": "stage",
+   "parent": "P3",
+   "x": 16.5,
+   "y": 342.5,
+   "w": 84,
+   "h": 49
+  },
+  {
+   "id": "SR",
+   "level": "stage",
+   "parent": "P3",
+   "x": 109.5,
+   "y": 342.5,
+   "w": 84,
+   "h": 49
+  },
+  {
+   "id": "SP",
+   "level": "stage",
+   "parent": "P3",
+   "x": 199.5,
+   "y": 342.5,
+   "w": 81,
+   "h": 49
+  }
+ ],
+ "shapes": [
+  {
+   "id": "R1-tgt",
+   "type": "chip",
+   "x": 54,
+   "y": 178,
+   "w": 30,
+   "h": 13,
+   "note": "填第 2 级"
+  },
+  {
+   "id": "R1-B1",
+   "type": "block",
+   "x": 91,
+   "y": 176.5,
+   "w": 40,
+   "h": 16
+  },
+  {
+   "id": "R1-B1-fb",
+   "type": "chip",
+   "x": 88.5,
+   "y": 200.5,
+   "w": 45,
+   "h": 6.5,
+   "note": "白底，第 3 级描边；行首记号 方块"
+  },
+  {
+   "id": "R1-B2",
+   "type": "block",
+   "x": 138,
+   "y": 176.5,
+   "w": 40,
+   "h": 16
+  },
+  {
+   "id": "R1-B2-fb",
+   "type": "chip",
+   "x": 135.5,
+   "y": 200.5,
+   "w": 45,
+   "h": 6.5,
+   "note": "白底，第 3 级描边；行首记号 三角"
+  },
+  {
+   "id": "R1-B3",
+   "type": "block",
+   "x": 185,
+   "y": 176.5,
+   "w": 40,
+   "h": 16
+  },
+  {
+   "id": "R1-B3-fb",
+   "type": "chip",
+   "x": 182.5,
+   "y": 200.5,
+   "w": 45,
+   "h": 6.5,
+   "note": "白底，第 3 级描边；行首记号 圆点"
+  },
+  {
+   "id": "R2-tgt",
+   "type": "chip",
+   "x": 54,
+   "y": 230.5,
+   "w": 30,
+   "h": 13,
+   "note": "填第 2 级"
+  },
+  {
+   "id": "R2-B1",
+   "type": "block",
+   "x": 91,
+   "y": 229,
+   "w": 40,
+   "h": 16
+  },
+  {
+   "id": "R2-B1-fb",
+   "type": "chip",
+   "x": 88.5,
+   "y": 253,
+   "w": 45,
+   "h": 6.5,
+   "note": "白底，第 3 级描边；行首记号 方块"
+  },
+  {
+   "id": "R2-B2",
+   "type": "block",
+   "x": 138,
+   "y": 229,
+   "w": 40,
+   "h": 16
+  },
+  {
+   "id": "R2-B2-fb",
+   "type": "chip",
+   "x": 135.5,
+   "y": 253,
+   "w": 45,
+   "h": 6.5,
+   "note": "白底，第 3 级描边；行首记号 三角"
+  },
+  {
+   "id": "R2-B3",
+   "type": "block",
+   "x": 185,
+   "y": 229,
+   "w": 40,
+   "h": 16
+  },
+  {
+   "id": "R2-B3-fb",
+   "type": "chip",
+   "x": 182.5,
+   "y": 253,
+   "w": 45,
+   "h": 6.5,
+   "note": "白底，第 3 级描边；行首记号 圆点"
+  },
+  {
+   "id": "R3-tgt",
+   "type": "chip",
+   "x": 54,
+   "y": 283,
+   "w": 30,
+   "h": 13,
+   "note": "填第 2 级"
+  },
+  {
+   "id": "R3-B1",
+   "type": "block",
+   "x": 91,
+   "y": 281.5,
+   "w": 40,
+   "h": 16
+  },
+  {
+   "id": "R3-B1-fb",
+   "type": "chip",
+   "x": 88.5,
+   "y": 305.5,
+   "w": 45,
+   "h": 6.5,
+   "note": "白底，第 3 级描边；行首记号 圆点"
+  },
+  {
+   "id": "R3-B2",
+   "type": "block",
+   "x": 138,
+   "y": 281.5,
+   "w": 40,
+   "h": 16
+  },
+  {
+   "id": "R3-B2-fb",
+   "type": "chip",
+   "x": 135.5,
+   "y": 305.5,
+   "w": 45,
+   "h": 6.5,
+   "note": "白底，第 3 级描边；行首记号 圆点"
+  }
+ ],
+ "texts": [
+  {
+   "id": "H1",
+   "role": "图标题",
+   "x": 12,
+   "y": 12,
+   "w": 273,
+   "h": 11,
+   "level": 1,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "自平衡独轮车控制系统",
+    "en": "Self‑balancing unicycle control system",
+    "de": "Regelung eines selbstbalancierenden Einrads"
+   }
+  },
+  {
+   "id": "H2",
+   "role": "图副标题",
+   "x": 12,
+   "y": 24.5,
+   "w": 273,
+   "h": 14,
+   "level": 3,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "两只飞轮管左右平衡，一只行进轮管前后平衡。\n三条串级 PID 回路让它站稳、听遥控，还能把遥控走过的路线自己重走一遍。",
+    "en": "Two flywheels balance it side to side; one drive wheel balances it fore and aft.\nThree PID cascades keep it upright, obey the remote and repeat a taught route.",
+    "de": "Zwei Schwungräder balancieren seitlich, das Antriebsrad in Fahrtrichtung.\nDrei PID‑Kaskaden halten es aufrecht und fahren eine eingelernte Strecke nach."
+   }
+  },
+  {
+   "id": "P1-t",
+   "role": "面板标题",
+   "x": 18,
+   "y": 43,
+   "w": 261,
+   "h": 11,
+   "level": 2,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "一只行进轮，两只飞轮，一块单片机",
+    "en": "One drive wheel, two flywheels, one microcontroller",
+    "de": "Ein Antriebsrad, zwei Schwungräder, ein Mikrocontroller"
+   }
+  },
+  {
+   "id": "S1-t",
+   "role": "阶段标签",
+   "x": 75,
+   "y": 58.5,
+   "w": 112.5,
+   "h": 8,
+   "level": 3,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "传感器与遥控",
+    "en": "Sensors and remote",
+    "de": "Sensoren und Fernsteuerung"
+   }
+  },
+  {
+   "id": "S1-a1",
+   "x": 80.5,
+   "y": 69.5,
+   "w": 56,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "加速度计",
+    "en": "Accelerometer",
+    "de": "Beschleunigungssensor"
+   }
+  },
+  {
+   "id": "S1-b1",
+   "x": 139.5,
+   "y": 69.5,
+   "w": 49,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "左右倾角、前后倾角",
+    "en": "roll and pitch angles",
+    "de": "Roll‑ und Nickwinkel"
+   }
+  },
+  {
+   "id": "S1-a2",
+   "x": 80.5,
+   "y": 79,
+   "w": 56,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "陀螺",
+    "en": "Gyroscope",
+    "de": "Gyroskop"
+   }
+  },
+  {
+   "id": "S1-b2",
+   "x": 139.5,
+   "y": 79,
+   "w": 49,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "角速度、航向角",
+    "en": "angular rate, heading",
+    "de": "Drehraten, Kurswinkel"
+   }
+  },
+  {
+   "id": "S1-a3",
+   "x": 80.5,
+   "y": 88.5,
+   "w": 56,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "编码器 ×3",
+    "en": "Encoders ×3",
+    "de": "Encoder ×3"
+   }
+  },
+  {
+   "id": "S1-b3",
+   "x": 139.5,
+   "y": 88.5,
+   "w": 49,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "转速、里程",
+    "en": "speeds, distance",
+    "de": "Drehzahl, Wegstrecke"
+   }
+  },
+  {
+   "id": "S1-a4",
+   "x": 80.5,
+   "y": 98,
+   "w": 56,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "激光测距",
+    "en": "ToF rangefinder",
+    "de": "ToF‑Abstandssensor"
+   }
+  },
+  {
+   "id": "S1-b4",
+   "x": 139.5,
+   "y": 98,
+   "w": 49,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "前方障碍距离",
+    "en": "obstacle distance",
+    "de": "Hindernisabstand"
+   }
+  },
+  {
+   "id": "S1-a5",
+   "x": 80.5,
+   "y": 107.5,
+   "w": 56,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "LoRa 遥控",
+    "en": "LoRa remote",
+    "de": "LoRa‑Fernsteuerung"
+   }
+  },
+  {
+   "id": "S1-b5",
+   "x": 139.5,
+   "y": 107.5,
+   "w": 49,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "速度与转向指令",
+    "en": "speed and steering",
+    "de": "Fahr‑ und Lenkbefehl"
+   }
+  },
+  {
+   "id": "MCU-t",
+   "x": 202,
+   "y": 94.5,
+   "w": 27,
+   "h": 12,
+   "level": 4,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "AURIX\nTC377TP",
+    "en": "AURIX\nTC377TP",
+    "de": "AURIX\nTC377TP"
+   }
+  },
+  {
+   "id": "S2-t",
+   "role": "阶段标签",
+   "x": 243,
+   "y": 58.5,
+   "w": 33.5,
+   "h": 8,
+   "level": 3,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "电机",
+    "en": "Motors",
+    "de": "Motoren"
+   }
+  },
+  {
+   "id": "S2-a",
+   "x": 239.5,
+   "y": 83.5,
+   "w": 41,
+   "h": 6,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "行进轮",
+    "en": "drive wheel",
+    "de": "Antriebsrad"
+   }
+  },
+  {
+   "id": "S2-b",
+   "x": 239.5,
+   "y": 107.5,
+   "w": 41,
+   "h": 6,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "两只飞轮",
+    "en": "two flywheels",
+    "de": "2 Schwungräder"
+   }
+  },
+  {
+   "id": "P2-t",
+   "role": "面板标题",
+   "x": 18,
+   "y": 129,
+   "w": 261,
+   "h": 11,
+   "level": 2,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "三条串级回路，由 1 ms 定时中断分频调度",
+    "en": "Three PID cascades, clocked by a 1 ms timer interrupt",
+    "de": "Drei Regelkaskaden, getaktet von einem 1‑ms‑Timerinterrupt"
+   }
+  },
+  {
+   "id": "RUL-c",
+   "x": 19.5,
+   "y": 145.75,
+   "w": 76,
+   "h": 12,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "中断每 1 ms 计数一次，\n各回路按自己的周期运行",
+    "en": "A counter in the 1 ms interrupt:\neach loop has its own period",
+    "de": "Zähler im 1‑ms‑Interrupt:\njeder Regler in seinem Takt"
+   }
+  },
+  {
+   "id": "RUL-2",
+   "x": 102.2,
+   "y": 146.8,
+   "w": 12,
+   "h": 6,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "2 ms",
+    "en": "2 ms",
+    "de": "2 ms"
+   }
+  },
+  {
+   "id": "RUL-10",
+   "x": 142.4,
+   "y": 146.8,
+   "w": 16,
+   "h": 6,
+   "level": 4,
+   "weight": 500,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "10 ms",
+    "en": "10 ms",
+    "de": "10 ms"
+   }
+  },
+  {
+   "id": "RUL-20",
+   "x": 183.4,
+   "y": 146.8,
+   "w": 16,
+   "h": 6,
+   "level": 4,
+   "weight": 500,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "20 ms",
+    "en": "20 ms",
+    "de": "20 ms"
+   }
+  },
+  {
+   "id": "RUL-40",
+   "x": 246.6,
+   "y": 146.8,
+   "w": 16,
+   "h": 6,
+   "level": 4,
+   "weight": 500,
+   "align": "r",
+   "color": "ink",
+   "text": {
+    "zh": "40 ms",
+    "en": "40 ms",
+    "de": "40 ms"
+   }
+  },
+  {
+   "id": "R1-n",
+   "role": "编号",
+   "x": 19.25,
+   "y": 164.5,
+   "w": 5.5,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "1",
+    "en": "1",
+    "de": "1"
+   }
+  },
+  {
+   "id": "R1-t",
+   "role": "阶段标签",
+   "x": 26.5,
+   "y": 163.5,
+   "w": 250,
+   "h": 8,
+   "level": 3,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "前后平衡与行进：行进轮",
+    "en": "Fore‑aft balance and travel: the drive wheel",
+    "de": "Balance in Fahrtrichtung und Vortrieb: Antriebsrad"
+   }
+  },
+  {
+   "id": "R1-tgt",
+   "role": "标签文字",
+   "x": 56.5,
+   "y": 178,
+   "w": 25,
+   "h": 13,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "速度指令",
+    "en": "speed\ncommand",
+    "de": "Sollwert\nDrehzahl"
+   }
+  },
+  {
+   "id": "R1-B1",
+   "role": "方块名",
+   "x": 93,
+   "y": 178,
+   "w": 36,
+   "h": 7,
+   "level": 3,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "速度环",
+    "en": "Speed",
+    "de": "Drehzahl"
+   }
+  },
+  {
+   "id": "R1-B1-s",
+   "role": "方块副文",
+   "x": 93,
+   "y": 185,
+   "w": 36,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "c",
+   "color": "ink2",
+   "text": {
+    "zh": "20 ms",
+    "en": "20 ms",
+    "de": "20 ms"
+   }
+  },
+  {
+   "id": "R1-B1-fb",
+   "role": "标签文字",
+   "x": 91,
+   "y": 200.5,
+   "w": 40,
+   "h": 6.5,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "轮速",
+    "en": "wheel speed",
+    "de": "Raddrehzahl"
+   }
+  },
+  {
+   "id": "R1-B2",
+   "role": "方块名",
+   "x": 140,
+   "y": 178,
+   "w": 36,
+   "h": 7,
+   "level": 3,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "角度环",
+    "en": "Angle",
+    "de": "Winkel"
+   }
+  },
+  {
+   "id": "R1-B2-s",
+   "role": "方块副文",
+   "x": 140,
+   "y": 185,
+   "w": 36,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "c",
+   "color": "ink2",
+   "text": {
+    "zh": "10 ms",
+    "en": "10 ms",
+    "de": "10 ms"
+   }
+  },
+  {
+   "id": "R1-B2-fb",
+   "role": "标签文字",
+   "x": 138,
+   "y": 200.5,
+   "w": 40,
+   "h": 6.5,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "前后倾角",
+    "en": "pitch angle",
+    "de": "Nickwinkel"
+   }
+  },
+  {
+   "id": "R1-B3",
+   "role": "方块名",
+   "x": 187,
+   "y": 178,
+   "w": 36,
+   "h": 7,
+   "level": 3,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "角速度环",
+    "en": "Rate",
+    "de": "Drehrate"
+   }
+  },
+  {
+   "id": "R1-B3-s",
+   "role": "方块副文",
+   "x": 187,
+   "y": 185,
+   "w": 36,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "c",
+   "color": "ink2",
+   "text": {
+    "zh": "2 ms",
+    "en": "2 ms",
+    "de": "2 ms"
+   }
+  },
+  {
+   "id": "R1-B3-fb",
+   "role": "标签文字",
+   "x": 185,
+   "y": 200.5,
+   "w": 40,
+   "h": 6.5,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "前后角速度",
+    "en": "pitch rate",
+    "de": "Nickrate"
+   }
+  },
+  {
+   "id": "R2-n",
+   "role": "编号",
+   "x": 19.25,
+   "y": 217,
+   "w": 5.5,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "2",
+    "en": "2",
+    "de": "2"
+   }
+  },
+  {
+   "id": "R2-t",
+   "role": "阶段标签",
+   "x": 26.5,
+   "y": 216,
+   "w": 250,
+   "h": 8,
+   "level": 3,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "左右平衡：两只飞轮",
+    "en": "Side‑to‑side balance: the two flywheels",
+    "de": "Seitliche Balance: zwei Schwungräder"
+   }
+  },
+  {
+   "id": "R2-tgt",
+   "role": "标签文字",
+   "x": 56.5,
+   "y": 230.5,
+   "w": 25,
+   "h": 13,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "目标 0",
+    "en": "setpoint 0",
+    "de": "Sollwert 0"
+   }
+  },
+  {
+   "id": "R2-B1",
+   "role": "方块名",
+   "x": 93,
+   "y": 230.5,
+   "w": 36,
+   "h": 7,
+   "level": 3,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "转速环",
+    "en": "Speed",
+    "de": "Drehzahl"
+   }
+  },
+  {
+   "id": "R2-B1-s",
+   "role": "方块副文",
+   "x": 93,
+   "y": 237.5,
+   "w": 36,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "c",
+   "color": "ink2",
+   "text": {
+    "zh": "20 ms",
+    "en": "20 ms",
+    "de": "20 ms"
+   }
+  },
+  {
+   "id": "R2-B1-fb",
+   "role": "标签文字",
+   "x": 91,
+   "y": 253,
+   "w": 40,
+   "h": 6.5,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "飞轮转速",
+    "en": "flywheel speed",
+    "de": "Schwungrad"
+   }
+  },
+  {
+   "id": "R2-B2",
+   "role": "方块名",
+   "x": 140,
+   "y": 230.5,
+   "w": 36,
+   "h": 7,
+   "level": 3,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "角度环",
+    "en": "Angle",
+    "de": "Winkel"
+   }
+  },
+  {
+   "id": "R2-B2-s",
+   "role": "方块副文",
+   "x": 140,
+   "y": 237.5,
+   "w": 36,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "c",
+   "color": "ink2",
+   "text": {
+    "zh": "10 ms",
+    "en": "10 ms",
+    "de": "10 ms"
+   }
+  },
+  {
+   "id": "R2-B2-fb",
+   "role": "标签文字",
+   "x": 138,
+   "y": 253,
+   "w": 40,
+   "h": 6.5,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "左右倾角",
+    "en": "roll angle",
+    "de": "Rollwinkel"
+   }
+  },
+  {
+   "id": "R2-B3",
+   "role": "方块名",
+   "x": 187,
+   "y": 230.5,
+   "w": 36,
+   "h": 7,
+   "level": 3,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "角速度环",
+    "en": "Rate",
+    "de": "Drehrate"
+   }
+  },
+  {
+   "id": "R2-B3-s",
+   "role": "方块副文",
+   "x": 187,
+   "y": 237.5,
+   "w": 36,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "c",
+   "color": "ink2",
+   "text": {
+    "zh": "2 ms",
+    "en": "2 ms",
+    "de": "2 ms"
+   }
+  },
+  {
+   "id": "R2-B3-fb",
+   "role": "标签文字",
+   "x": 185,
+   "y": 253,
+   "w": 40,
+   "h": 6.5,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "左右角速度",
+    "en": "roll rate",
+    "de": "Rollrate"
+   }
+  },
+  {
+   "id": "R3-n",
+   "role": "编号",
+   "x": 19.25,
+   "y": 269.5,
+   "w": 5.5,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "3",
+    "en": "3",
+    "de": "3"
+   }
+  },
+  {
+   "id": "R3-t",
+   "role": "阶段标签",
+   "x": 26.5,
+   "y": 268.5,
+   "w": 250,
+   "h": 8,
+   "level": 3,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "航向：两只飞轮差速",
+    "en": "Heading: the flywheels driven differentially",
+    "de": "Kurs: Schwungräder mit Differenzdrehzahl"
+   }
+  },
+  {
+   "id": "R3-tgt",
+   "role": "标签文字",
+   "x": 56.5,
+   "y": 283,
+   "w": 25,
+   "h": 13,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "航向指令",
+    "en": "heading\ncommand",
+    "de": "Sollwert\nKurs"
+   }
+  },
+  {
+   "id": "R3-B1",
+   "role": "方块名",
+   "x": 93,
+   "y": 283,
+   "w": 36,
+   "h": 7,
+   "level": 3,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "航向角环",
+    "en": "Heading",
+    "de": "Kurs"
+   }
+  },
+  {
+   "id": "R3-B1-s",
+   "role": "方块副文",
+   "x": 93,
+   "y": 290,
+   "w": 36,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "c",
+   "color": "ink2",
+   "text": {
+    "zh": "40 ms",
+    "en": "40 ms",
+    "de": "40 ms"
+   }
+  },
+  {
+   "id": "R3-B1-fb",
+   "role": "标签文字",
+   "x": 91,
+   "y": 305.5,
+   "w": 40,
+   "h": 6.5,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "航向角",
+    "en": "heading",
+    "de": "Kurswinkel"
+   }
+  },
+  {
+   "id": "R3-B2",
+   "role": "方块名",
+   "x": 140,
+   "y": 283,
+   "w": 36,
+   "h": 7,
+   "level": 3,
+   "weight": 600,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "航向角速度环",
+    "en": "Yaw rate",
+    "de": "Gierrate"
+   }
+  },
+  {
+   "id": "R3-B2-s",
+   "role": "方块副文",
+   "x": 140,
+   "y": 290,
+   "w": 36,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "c",
+   "color": "ink2",
+   "text": {
+    "zh": "20 ms",
+    "en": "20 ms",
+    "de": "20 ms"
+   }
+  },
+  {
+   "id": "R3-B2-fb",
+   "role": "标签文字",
+   "x": 138,
+   "y": 305.5,
+   "w": 40,
+   "h": 6.5,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "航向角速度",
+    "en": "yaw rate",
+    "de": "Gierrate"
+   }
+  },
+  {
+   "id": "R1-act",
+   "x": 244,
+   "y": 194.5,
+   "w": 34,
+   "h": 6,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "行进轮",
+    "en": "drive wheel",
+    "de": "Antriebsrad"
+   }
+  },
+  {
+   "id": "R2-sm",
+   "x": 265.5,
+   "y": 226,
+   "w": 6,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "c",
+   "color": "red",
+   "text": {
+    "zh": "−",
+    "en": "−",
+    "de": "−"
+   }
+  },
+  {
+   "id": "R2-sp",
+   "x": 265.5,
+   "y": 242,
+   "w": 6,
+   "h": 6,
+   "level": 4,
+   "weight": 600,
+   "align": "c",
+   "color": "red",
+   "text": {
+    "zh": "+",
+    "en": "+",
+    "de": "+"
+   }
+  },
+  {
+   "id": "R2-act",
+   "x": 244,
+   "y": 253.5,
+   "w": 34,
+   "h": 6,
+   "level": 4,
+   "weight": 500,
+   "align": "c",
+   "color": "ink",
+   "text": {
+    "zh": "两只飞轮",
+    "en": "flywheels",
+    "de": "Schwungräder"
+   }
+  },
+  {
+   "id": "R3-note",
+   "x": 185,
+   "y": 292.5,
+   "w": 91,
+   "h": 12,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "转向量：一只飞轮加，另一只飞轮减，\n两只飞轮一快一慢，车身就转向",
+    "en": "Steering term: added to one flywheel,\nsubtracted from the other",
+    "de": "Lenkanteil: ein Schwungrad schneller,\ndas andere langsamer"
+   }
+  },
+  {
+   "id": "P3-t",
+   "role": "面板标题",
+   "x": 18,
+   "y": 327,
+   "w": 261,
+   "h": 11,
+   "level": 2,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "先遥控走一遍，再按里程和航向自己重走",
+    "en": "Driven once by remote, it then retraces the route on its own",
+    "de": "Einmal ferngesteuert abfahren, danach fährt es die Strecke selbst nach"
+   }
+  },
+  {
+   "id": "ST-t",
+   "role": "阶段标签",
+   "x": 20,
+   "y": 342.5,
+   "w": 76.5,
+   "h": 8,
+   "level": 3,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "示教",
+    "en": "Teach",
+    "de": "Einlernen"
+   }
+  },
+  {
+   "id": "ST-note",
+   "x": 19.5,
+   "y": 374.5,
+   "w": 78,
+   "h": 12,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "遥控驾驶时每 200 ms 记一个点：\n这一段的里程和当前航向角",
+    "en": "Every 200 ms while driving, it logs\ndistance covered and heading",
+    "de": "Beim Fahren alle 200 ms erfasst:\nWegstrecke und Kurswinkel"
+   }
+  },
+  {
+   "id": "SR-t",
+   "role": "阶段标签",
+   "x": 113,
+   "y": 342.5,
+   "w": 76.5,
+   "h": 8,
+   "level": 3,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "回放",
+    "en": "Repeat",
+    "de": "Nachfahren"
+   }
+  },
+  {
+   "id": "SR-note",
+   "x": 112.5,
+   "y": 374.5,
+   "w": 78,
+   "h": 12,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "里程走够，就转向下一点的航向；\n转弯前先减速",
+    "en": "Segment done: steer to the next\nheading; slow down before turns",
+    "de": "Abschnitt gefahren: nächsten Kurs\nansteuern; vor Kurven abbremsen"
+   }
+  },
+  {
+   "id": "SP-t",
+   "role": "阶段标签",
+   "x": 203,
+   "y": 342.5,
+   "w": 73.5,
+   "h": 8,
+   "level": 3,
+   "weight": 600,
+   "align": "l",
+   "color": "ink",
+   "text": {
+    "zh": "保护",
+    "en": "Safeguards",
+    "de": "Schutz"
+   }
+  },
+  {
+   "id": "SP-a",
+   "x": 215.5,
+   "y": 353,
+   "w": 62,
+   "h": 12,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "左右倾角超过 25° 或\n前后超过 30°：停机",
+    "en": "Tilt beyond 25° sideways or\n30° fore‑aft: motors stop",
+    "de": "Über 25° seitlich oder\n30° längs: Motoren aus"
+   }
+  },
+  {
+   "id": "SP-b",
+   "x": 215.5,
+   "y": 371.5,
+   "w": 62,
+   "h": 12,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink2",
+   "text": {
+    "zh": "激光测距发现前方有障碍：\n限制速度",
+    "en": "Obstacle detected ahead:\nspeed is limited",
+    "de": "Hindernis voraus erkannt:\nGeschwindigkeit begrenzt"
+   }
+  },
+  {
+   "id": "F-flow",
+   "role": "图例",
+   "x": 23,
+   "y": 401.5,
+   "w": 24,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink3",
+   "text": {
+    "zh": "主流程",
+    "en": "main flow",
+    "de": "Ablauf"
+   }
+  },
+  {
+   "id": "F-sig",
+   "role": "图例",
+   "x": 63,
+   "y": 401.5,
+   "w": 30,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink3",
+   "text": {
+    "zh": "信号或数据",
+    "en": "signal or data",
+    "de": "Signal, Daten"
+   }
+  },
+  {
+   "id": "F-fb",
+   "role": "图例",
+   "x": 109,
+   "y": 401.5,
+   "w": 32,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "l",
+   "color": "ink3",
+   "text": {
+    "zh": "反馈",
+    "en": "feedback",
+    "de": "Rückführung"
+   }
+  },
+  {
+   "id": "F-sign",
+   "role": "署名",
+   "x": 165,
+   "y": 401.5,
+   "w": 120,
+   "h": 6,
+   "level": 4,
+   "weight": 400,
+   "align": "r",
+   "color": "ink3",
+   "text": {
+    "zh": "Qiming Liu · 2024",
+    "en": "Qiming Liu · 2024",
+    "de": "Qiming Liu · 2024"
+   }
+  }
+ ],
+ "arrows": [
+  {
+   "id": "A1",
+   "style": "flow",
+   "points": [
+    [
+     192.7,
+     88.5
+    ],
+    [
+     199.3,
+     88.5
+    ]
+   ]
+  },
+  {
+   "id": "A2",
+   "style": "flow",
+   "points": [
+    [
+     231.7,
+     88.5
+    ],
+    [
+     238.3,
+     88.5
+    ]
+   ]
+  },
+  {
+   "id": "R1-a0",
+   "style": "sig",
+   "points": [
+    [
+     85.2,
+     184.5
+    ],
+    [
+     89.8,
+     184.5
+    ]
+   ]
+  },
+  {
+   "id": "R1-B1-fba",
+   "style": "fb",
+   "points": [
+    [
+     111,
+     199.7
+    ],
+    [
+     111,
+     193.7
+    ]
+   ]
+  },
+  {
+   "id": "R1-B2-in",
+   "style": "sig",
+   "points": [
+    [
+     132.2,
+     184.5
+    ],
+    [
+     136.8,
+     184.5
+    ]
+   ]
+  },
+  {
+   "id": "R1-B2-fba",
+   "style": "fb",
+   "points": [
+    [
+     158,
+     199.7
+    ],
+    [
+     158,
+     193.7
+    ]
+   ]
+  },
+  {
+   "id": "R1-B3-in",
+   "style": "sig",
+   "points": [
+    [
+     179.2,
+     184.5
+    ],
+    [
+     183.8,
+     184.5
+    ]
+   ]
+  },
+  {
+   "id": "R1-B3-fba",
+   "style": "fb",
+   "points": [
+    [
+     205,
+     199.7
+    ],
+    [
+     205,
+     193.7
+    ]
+   ]
+  },
+  {
+   "id": "R2-a0",
+   "style": "sig",
+   "points": [
+    [
+     85.2,
+     237
+    ],
+    [
+     89.8,
+     237
+    ]
+   ]
+  },
+  {
+   "id": "R2-B1-fba",
+   "style": "fb",
+   "points": [
+    [
+     111,
+     252.2
+    ],
+    [
+     111,
+     246.2
+    ]
+   ]
+  },
+  {
+   "id": "R2-B2-in",
+   "style": "sig",
+   "points": [
+    [
+     132.2,
+     237
+    ],
+    [
+     136.8,
+     237
+    ]
+   ]
+  },
+  {
+   "id": "R2-B2-fba",
+   "style": "fb",
+   "points": [
+    [
+     158,
+     252.2
+    ],
+    [
+     158,
+     246.2
+    ]
+   ]
+  },
+  {
+   "id": "R2-B3-in",
+   "style": "sig",
+   "points": [
+    [
+     179.2,
+     237
+    ],
+    [
+     183.8,
+     237
+    ]
+   ]
+  },
+  {
+   "id": "R2-B3-fba",
+   "style": "fb",
+   "points": [
+    [
+     205,
+     252.2
+    ],
+    [
+     205,
+     246.2
+    ]
+   ]
+  },
+  {
+   "id": "R3-a0",
+   "style": "sig",
+   "points": [
+    [
+     85.2,
+     289.5
+    ],
+    [
+     89.8,
+     289.5
+    ]
+   ]
+  },
+  {
+   "id": "R3-B1-fba",
+   "style": "fb",
+   "points": [
+    [
+     111,
+     304.7
+    ],
+    [
+     111,
+     298.7
+    ]
+   ]
+  },
+  {
+   "id": "R3-B2-in",
+   "style": "sig",
+   "points": [
+    [
+     132.2,
+     289.5
+    ],
+    [
+     136.8,
+     289.5
+    ]
+   ]
+  },
+  {
+   "id": "R3-B2-fba",
+   "style": "fb",
+   "points": [
+    [
+     158,
+     304.7
+    ],
+    [
+     158,
+     298.7
+    ]
+   ]
+  },
+  {
+   "id": "R1-out",
+   "style": "sig",
+   "points": [
+    [
+     226.2,
+     184.5
+    ],
+    [
+     251.8,
+     184.5
+    ]
+   ]
+  },
+  {
+   "id": "R2-out",
+   "style": "sig",
+   "points": [
+    [
+     226.2,
+     237
+    ],
+    [
+     230.8,
+     237
+    ]
+   ]
+  },
+  {
+   "id": "R2-m1",
+   "style": "sig",
+   "points": [
+    [
+     240.2,
+     237
+    ],
+    [
+     244.5,
+     237
+    ],
+    [
+     244.5,
+     229
+    ],
+    [
+     250.8,
+     229
+    ]
+   ],
+   "red": true
+  },
+  {
+   "id": "R2-m2",
+   "style": "sig",
+   "points": [
+    [
+     244.5,
+     237
+    ],
+    [
+     244.5,
+     245
+    ],
+    [
+     250.8,
+     245
+    ]
+   ],
+   "red": true
+  },
+  {
+   "id": "R3-out",
+   "style": "sig",
+   "points": [
+    [
+     179.2,
+     289.5
+    ],
+    [
+     235.5,
+     289.5
+    ],
+    [
+     235.5,
+     241.7
+    ]
+   ]
+  },
+  {
+   "id": "A3",
+   "style": "flow",
+   "points": [
+    [
+     101.7,
+     367
+    ],
+    [
+     108.3,
+     367
+    ]
+   ]
+  }
+ ],
+ "drawings": [
+  {
+   "id": "D-glyphs",
+   "x": 74.5,
+   "y": 69.5,
+   "w": 5,
+   "h": 44,
+   "description": "五个小记号，圆心 x = 77，y = 72.5 起每行加 9.5。自上而下：实心三角（加速度计）、实心圆（陀螺）、实心方块（编码器）、空心圆、空心圆。三角外接 3.2 × 2.75，圆半径 1.4，方块边长 2.5，空心圆半径 1.15 线宽 0.5。颜色都是主色相第 4 级。同样的三种实心记号会出现在 P2 的反馈签里，表示这个量是谁测的。",
+   "svg": "<path d=\"M2.5 1.45L4.1 4.2H0.8999999999999999Z\" fill=\"#2e517d\"/><circle cx=\"2.5\" cy=\"12.5\" r=\"1.4\" fill=\"#2e517d\"/><rect x=\"1.25\" y=\"20.75\" width=\"2.5\" height=\"2.5\" fill=\"#2e517d\"/><circle cx=\"2.5\" cy=\"31.5\" r=\"1.15\" fill=\"none\" stroke=\"#2e517d\" stroke-width=\"0.5\"/><circle cx=\"2.5\" cy=\"41\" r=\"1.15\" fill=\"none\" stroke=\"#2e517d\" stroke-width=\"0.5\"/>"
+  },
+  {
+   "id": "D-ruler",
+   "x": 16.5,
+   "y": 144.5,
+   "w": 264,
+   "h": 14.5,
+   "description": "一把 40 ms 长的刻度尺，表示“分频”。基线 y = 156.5，从 x = 100 到 x = 273，右端带信号箭头。时间 t（ms）对应 x = 100 + 4.1 t。每 2 ms 一根刻度，从基线向上：普通刻度高 2，10 ms 的倍数高 3.5，20 ms 的倍数高 5，0 和 40 ms 高 9.5。10 的倍数用墨色、线宽 0.6，其余用主色相第 4 级、线宽 0.45，端点圆头。",
+   "svg": "<line x1=\"83.5\" y1=\"12\" x2=\"83.5\" y2=\"2.5\" stroke=\"#111111\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"91.7\" y1=\"12\" x2=\"91.7\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"99.9\" y1=\"12\" x2=\"99.9\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"108.1\" y1=\"12\" x2=\"108.1\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"116.3\" y1=\"12\" x2=\"116.3\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"124.5\" y1=\"12\" x2=\"124.5\" y2=\"8.5\" stroke=\"#111111\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"132.7\" y1=\"12\" x2=\"132.7\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"140.89999999999998\" y1=\"12\" x2=\"140.89999999999998\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"149.1\" y1=\"12\" x2=\"149.1\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"157.3\" y1=\"12\" x2=\"157.3\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"165.5\" y1=\"12\" x2=\"165.5\" y2=\"7\" stroke=\"#111111\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"173.7\" y1=\"12\" x2=\"173.7\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"181.89999999999998\" y1=\"12\" x2=\"181.89999999999998\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"190.1\" y1=\"12\" x2=\"190.1\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"198.29999999999998\" y1=\"12\" x2=\"198.29999999999998\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"206.5\" y1=\"12\" x2=\"206.5\" y2=\"8.5\" stroke=\"#111111\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><line x1=\"214.7\" y1=\"12\" x2=\"214.7\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"222.89999999999998\" y1=\"12\" x2=\"222.89999999999998\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"231.1\" y1=\"12\" x2=\"231.1\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"239.29999999999998\" y1=\"12\" x2=\"239.29999999999998\" y2=\"10\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-linecap=\"round\"/><line x1=\"247.5\" y1=\"12\" x2=\"247.5\" y2=\"2.5\" stroke=\"#111111\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><path d=\"M83.5 12L254.29 12\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M256.5 12L253.9 13.1L253.9 10.9Z\" fill=\"#111111\"/>"
+  },
+  {
+   "id": "D-pict1",
+   "x": 21,
+   "y": 174.5,
+   "w": 30,
+   "h": 34,
+   "description": "侧视小图，表示前后倾。局部坐标以 (21, 174.5) 为原点，框 30 × 34。地面线 (2,31)–(28,31)，次要灰，线宽 0.4。行进轮：圆心 (15, 24.5)、半径 6.5，白底墨色描边 0.6，轮心实心圆半径 1。车身：9 × 15 的圆角矩形（圆角 1.5），左上角 (10.5, 4)，绕轮心顺时针转 11°，填主色相第 2 级、描边第 4 级 0.5。同一矩形不旋转的版本画成虚线轮廓（次要灰 0.35，虚线 1.2/1），表示直立位置。顶部一条两端带箭头的弧线：圆心在轮心、半径 23、从 −104° 到 −76°（0° 指向右，负角向上），信号箭头样式。",
+   "svg": "<line x1=\"2\" y1=\"31\" x2=\"28\" y2=\"31\" stroke=\"#6e6e73\" stroke-width=\"0.4\" stroke-linecap=\"round\"/>\n<rect x=\"10.5\" y=\"4\" width=\"9\" height=\"15\" rx=\"1.5\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"0.35\" stroke-dasharray=\"1.2 1\"/>\n<rect x=\"10.5\" y=\"4\" width=\"9\" height=\"15\" rx=\"1.5\" transform=\"rotate(11 15 24.5)\" fill=\"#c4dbfa\" stroke=\"#2e517d\" stroke-width=\"0.5\"/>\n<circle cx=\"15\" cy=\"24.5\" r=\"6.5\" fill=\"#fff\" stroke=\"#111111\" stroke-width=\"0.6\"/><circle cx=\"15\" cy=\"24.5\" r=\"1\" fill=\"#111111\"/><path d=\"M11.60274107169509 1.725411112318866L11.306370535847545 1.787705556159433Q11.01 1.85 11.30998864900073 1.8084921366162514L11.805324052071422 1.73995516260647Q12.6 1.63 13.399999999999999 1.57L13.402240552089234 1.5698319585933074Q14.2 1.51 15 1.51L15 1.51Q15.8 1.51 16.597759447910768 1.5698319585933074L16.6 1.57Q17.4 1.63 18.194675947928577 1.7399551626064698L18.69001135099927 1.8084921366162514Q18.99 1.85 18.69362946415245 1.7877055561594333L18.397258928304907 1.7254111123188665\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20.56 2.18L17.789332776988015 2.7216670004043677L18.241864701376475 0.5687120874047298Z\" fill=\"#111111\"/><path d=\"M9.44 2.18L11.758135298623523 0.5687120874047293L12.210667223011983 2.7216670004043673Z\" fill=\"#111111\"/>"
+  },
+  {
+   "id": "D-pict2",
+   "x": 21,
+   "y": 227,
+   "w": 30,
+   "h": 34,
+   "description": "前视小图，表示左右倾。局部坐标以 (21, 227) 为原点。地面线同上。竖直虚线 (15,5)–(15,31) 表示直立位置。下面四样作为一组绕触地点 (15, 31) 顺时针转 9°：行进轮（从前面看是窄条）4 × 12 的圆角矩形，左上角 (13, 19)，圆角 2，白底墨色描边 0.6；车身 12 × 10 圆角矩形，左上角 (9, 8.5)，圆角 1.5，填第 2 级描边第 4 级；两只飞轮是两个椭圆，半轴 2 × 6.2，圆心 (5.2, 14) 和 (24.8, 14)，分别绕自己的圆心转 −25° 和 +25°，呈 V 形，填第 3 级描边第 4 级。顶部弧线：圆心 (15, 31)、半径 28.5、从 −101° 到 −79°，两端带箭头。",
+   "svg": "<line x1=\"2\" y1=\"31\" x2=\"28\" y2=\"31\" stroke=\"#6e6e73\" stroke-width=\"0.4\" stroke-linecap=\"round\"/>\n<line x1=\"15\" y1=\"5\" x2=\"15\" y2=\"31\" stroke=\"#6e6e73\" stroke-width=\"0.35\" stroke-dasharray=\"1.2 1\"/>\n<g transform=\"rotate(9 15 31)\"><rect x=\"13\" y=\"19\" width=\"4\" height=\"12\" rx=\"2\" fill=\"#fff\" stroke=\"#111111\" stroke-width=\"0.6\"/>\n<rect x=\"9\" y=\"8.5\" width=\"12\" height=\"10\" rx=\"1.5\" fill=\"#c4dbfa\" stroke=\"#2e517d\" stroke-width=\"0.5\"/>\n<ellipse cx=\"5.2\" cy=\"14\" rx=\"2\" ry=\"6.2\" transform=\"rotate(-25 5.2 14)\" fill=\"#80a7d9\" stroke=\"#2e517d\" stroke-width=\"0.5\"/>\n<ellipse cx=\"24.8\" cy=\"14\" rx=\"2\" ry=\"6.2\" transform=\"rotate(25 24.8 14)\" fill=\"#80a7d9\" stroke=\"#2e517d\" stroke-width=\"0.5\"/></g><path d=\"M11.737480852878338 2.642273729602737L11.032568824943453 2.7645543875098086Q10.54 2.85 11.035 2.7800000000000002L11.037382446398592 2.779663088388078Q11.53 2.71 12.024999999999999 2.66L12.026276517180797 2.6598710588706265Q12.52 2.61 13.015 2.575L13.015829883480482 2.574941321370067Q13.51 2.54 14.004999999999999 2.52L14.005 2.52Q14.5 2.5 14.995403875640875 2.5L15.004596124359125 2.5Q15.5 2.5 15.995 2.52L15.995 2.52Q16.49 2.54 16.984170116519515 2.574941321370067L16.985 2.5749999999999997Q17.48 2.61 17.973723482819203 2.6598710588706265L17.975 2.66Q18.47 2.71 18.962617553601405 2.7796630883880775L18.965 2.7800000000000002Q19.46 2.85 18.967431175056547 2.764554387509809L18.26251914712166 2.6422737296027377\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20.44 3.02L17.69024926926667 3.659430151644022L18.066266371019598 1.4918021533035952Z\" fill=\"#111111\"/><path d=\"M9.56 3.02L11.933733628980402 1.4918021533035948L12.309750730733334 3.659430151644022Z\" fill=\"#111111\"/>"
+  },
+  {
+   "id": "D-pict3",
+   "x": 21,
+   "y": 279.5,
+   "w": 30,
+   "h": 34,
+   "description": "俯视小图，表示航向。局部坐标以 (21, 279.5) 为原点。车身 10 × 16 圆角矩形，左上角 (10, 10)，圆角 2，填第 2 级描边第 4 级；车身上沿一个小三角 (12.6,10)–(15,6.6)–(17.4,10) 填第 4 级，表示车头。两只飞轮从上面看是两根 3.2 × 12 的圆头条，左上角 (4.2, 12) 和 (22.6, 12)，填第 3 级描边第 4 级。车身中心 (15, 18) 一个半径 1 的墨色圆点。绕这个点的弧线：半径 14.5、从 −138° 到 −42°，两端带箭头。",
+   "svg": "<rect x=\"4.2\" y=\"12\" width=\"3.2\" height=\"12\" rx=\"1.6\" fill=\"#80a7d9\" stroke=\"#2e517d\" stroke-width=\"0.5\"/><rect x=\"22.6\" y=\"12\" width=\"3.2\" height=\"12\" rx=\"1.6\" fill=\"#80a7d9\" stroke=\"#2e517d\" stroke-width=\"0.5\"/>\n<rect x=\"10\" y=\"10\" width=\"10\" height=\"16\" rx=\"2\" fill=\"#c4dbfa\" stroke=\"#2e517d\" stroke-width=\"0.5\"/><path d=\"M12.6 10L15 6.6L17.4 10Z\" fill=\"#2e517d\"/>\n<circle cx=\"15\" cy=\"18\" r=\"1\" fill=\"#111111\"/><path d=\"M5.760853127541926 6.715742559006188L5.282922804287171 7.20713570826812Q4.93 7.57 5.305 7.2299999999999995L5.305091483497738 7.22991705496205Q5.68 6.89 6.08 6.58L6.08 6.58Q6.48 6.27 6.8987550690562 5.985844774569007L6.9048371708925655 5.981717634037188Q7.32 5.7 7.755 5.45L7.755 5.45Q8.19 5.2 8.639737910717887 4.977602132062583L8.645574299952168 4.974716005518159Q9.1 4.75 9.569999999999999 4.5600000000000005L9.57236049959971 4.559045755480968Q10.04 4.37 10.52 4.215L10.52 4.215Q11 4.06 11.490206626699766 3.9411620298909655L11.501047347441434 3.938533976377834Q11.99 3.82 12.485 3.73L12.485 3.73Q12.98 3.64 13.480667269051596 3.5904289832622185L13.487063238199617 3.589795718990137Q13.99 3.54 14.495000000000001 3.52L14.495000000000001 3.52Q15 3.5 15.504999999999999 3.52L15.505 3.52Q16.01 3.54 16.512936761800386 3.5897957189901373L16.519332730948403 3.590428983262218Q17.02 3.64 17.515 3.73L17.515 3.73Q18.01 3.82 18.498952652558568 3.9385339763778346L18.509793373300234 3.941162029890965Q19 4.06 19.48 4.215L19.48 4.215Q19.96 4.37 20.42763950040029 4.559045755480968L20.43 4.5600000000000005Q20.9 4.75 21.35442570004783 4.974716005518158L21.36026208928211 4.977602132062582Q21.81 5.2 22.244999999999997 5.45L22.244999999999997 5.45Q22.68 5.7 23.095162829107434 5.981717634037188L23.1012449309438 5.985844774569007Q23.52 6.27 23.92 6.58L23.92 6.58Q24.32 6.89 24.694908516502263 7.22991705496205L24.695 7.2299999999999995Q25.07 7.57 24.71707719571283 7.207135708268121L24.239146872458072 6.715742559006189\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.6\"  stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M25.78 8.3L23.17868718701258 7.203108187200096L24.755776042300536 5.669227245755643Z\" fill=\"#111111\"/><path d=\"M4.22 8.3L5.244223957699463 5.669227245755643L6.821312812987422 7.203108187200094Z\" fill=\"#111111\"/>"
+  },
+  {
+   "id": "D-mix",
+   "x": 232,
+   "y": 233.5,
+   "w": 7,
+   "h": 7,
+   "description": "混合点，全图唯一的红色元素。圆心 (235.5, 237)、半径 3.5，白底，红色描边 0.8，外加红色发光（见规范的“重点发光”）。圆内用线画一个“±”：横线 (233.9, 236.4)–(237.1, 236.4)，竖线 (235.5, 234.8)–(235.5, 238)，下横线 (233.9, 239.1)–(237.1, 239.1)，红色，线宽 0.6，圆头。",
+   "svg": "<circle cx=\"3.5\" cy=\"3.5\" r=\"3.5\" fill=\"#fff\" stroke=\"#d2161e\" stroke-width=\"0.8\" filter=\"url(#glow)\"/><path d=\"M1.9 2.9H5.1M3.5 1.3V4.5M1.9 5.6H5.1\" stroke=\"#d2161e\" stroke-width=\"0.6\" stroke-linecap=\"round\"/>"
+  },
+  {
+   "id": "D-teach",
+   "x": 37.5,
+   "y": 353,
+   "w": 60,
+   "h": 18,
+   "description": "一条被记录下来的路线。局部坐标以 (37.5, 353) 为原点。八个点：(3.04,14) (10.64,13) (19,10) (25.84,5.5) (33.44,4) (41.04,6.5) (48.64,11.5) (56.24,13.5)。用过这些点的 Catmull‑Rom 平滑曲线连起来（主色相第 4 级，线宽 0.6），每个点画一个白底圆点（半径 1.25，描边第 4 级 0.6）。圆点就是每 200 ms 记下的一个点。",
+   "svg": "<path d=\"M3.04 14C4.31 13.83 7.98 13.67 10.64 13C13.30 12.33 16.47 11.25 19 10C21.53 8.75 23.43 6.50 25.84 5.5C28.25 4.50 30.91 3.83 33.44 4C35.97 4.17 38.51 5.25 41.04 6.5C43.57 7.75 46.11 10.33 48.64 11.5C51.17 12.67 54.97 13.17 56.24 13.5\" fill=\"none\" stroke=\"#2e517d\" stroke-width=\"0.6\" stroke-linecap=\"round\"/><circle cx=\"3.04\" cy=\"14\" r=\"1.25\" fill=\"#fff\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"10.64\" cy=\"13\" r=\"1.25\" fill=\"#fff\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"19\" cy=\"10\" r=\"1.25\" fill=\"#fff\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"25.84\" cy=\"5.5\" r=\"1.25\" fill=\"#fff\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"33.44\" cy=\"4\" r=\"1.25\" fill=\"#fff\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"41.04\" cy=\"6.5\" r=\"1.25\" fill=\"#fff\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"48.64\" cy=\"11.5\" r=\"1.25\" fill=\"#fff\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"56.24\" cy=\"13.5\" r=\"1.25\" fill=\"#fff\" stroke=\"#2e517d\" stroke-width=\"0.6\"/>"
+  },
+  {
+   "id": "D-replay",
+   "x": 112.5,
+   "y": 353,
+   "w": 78,
+   "h": 18,
+   "description": "同一条路线正在被重走。局部坐标以 (112.5, 353) 为原点。八个点：(4,14) (14,13) (25,10) (34,5.5) (44,4) (54,6.5) (64,11.5) (74,13.5)。整条路线先画成次要灰虚线（线宽 0.4，虚线 1.6/1.2）；前五个点之间再叠一条实线（第 4 级，线宽 1，圆头），表示已经走过。前五个点实心（第 4 级），后三个点白底。第五个点上画车的位置：半径 2.6 的圆，填第 2 级、描边第 4 级，带主色相光晕（见规范的“标注点光晕”）。第六个点外套一个半径 2.6 的墨色细圆环（线宽 0.5），表示下一个目标点。",
+   "svg": "<path d=\"M4 14C5.67 13.83 10.50 13.67 14 13C17.50 12.33 21.67 11.25 25 10C28.33 8.75 30.83 6.50 34 5.5C37.17 4.50 40.67 3.83 44 4C47.33 4.17 50.67 5.25 54 6.5C57.33 7.75 60.67 10.33 64 11.5C67.33 12.67 72.33 13.17 74 13.5\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"0.4\" stroke-dasharray=\"1.6 1.2\"/><path d=\"M4 14C5.67 13.83 10.50 13.67 14 13C17.50 12.33 21.67 11.25 25 10C28.33 8.75 30.83 6.50 34 5.5C37.17 4.50 42.33 4.25 44 4\" fill=\"none\" stroke=\"#2e517d\" stroke-width=\"1\" stroke-linecap=\"round\"/><circle cx=\"4\" cy=\"14\" r=\"1.25\" fill=\"#2e517d\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"14\" cy=\"13\" r=\"1.25\" fill=\"#2e517d\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"25\" cy=\"10\" r=\"1.25\" fill=\"#2e517d\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"34\" cy=\"5.5\" r=\"1.25\" fill=\"#2e517d\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"44\" cy=\"4\" r=\"1.25\" fill=\"#2e517d\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"54\" cy=\"6.5\" r=\"1.25\" fill=\"#fff\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"64\" cy=\"11.5\" r=\"1.25\" fill=\"#fff\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"74\" cy=\"13.5\" r=\"1.25\" fill=\"#fff\" stroke=\"#2e517d\" stroke-width=\"0.6\"/><circle cx=\"44\" cy=\"4\" r=\"2.6\" fill=\"#c4dbfa\" stroke=\"#2e517d\" stroke-width=\"0.6\" filter=\"url(#halo)\"/><circle cx=\"54\" cy=\"6.5\" r=\"2.6\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.5\"/>"
+  },
+  {
+   "id": "D-tilt",
+   "x": 202.5,
+   "y": 354,
+   "w": 10,
+   "h": 10,
+   "description": "倾角图标，10 × 10，原点 (202.5, 354)。地面线 (1,9)–(9,9) 次要灰 0.4；竖直虚线 (5,9)–(5,1) 次要灰 0.35；一根斜杆 (5,9)–(8.6,1.9) 第 4 级、线宽 0.9、圆头；竖线与斜杆之间一小段圆弧（圆心 (5,9)、半径 5.8）墨色 0.45。",
+   "svg": "<line x1=\"1\" y1=\"9\" x2=\"9\" y2=\"9\" stroke=\"#6e6e73\" stroke-width=\"0.4\" stroke-linecap=\"round\"/><line x1=\"5\" y1=\"9\" x2=\"5\" y2=\"1\" stroke=\"#6e6e73\" stroke-width=\"0.35\" stroke-dasharray=\"1.2 1\"/><line x1=\"5\" y1=\"9\" x2=\"8.6\" y2=\"1.9\" stroke=\"#2e517d\" stroke-width=\"0.9\" stroke-linecap=\"round\"/><path d=\"M5 3.2A5.8 5.8 0 0 1 7.6 3.8\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.45\"/>"
+  },
+  {
+   "id": "D-obst",
+   "x": 202.5,
+   "y": 372.5,
+   "w": 10,
+   "h": 10,
+   "description": "障碍图标，10 × 10，原点 (202.5, 372.5)。左边一个圆（圆心 (2.2,5)、半径 1.6，填第 2 级描边第 4 级 0.5）代表车；中间一段虚线 (4.6,5)–(7.4,5) 第 4 级 0.45 代表测距光束；右边一根竖杆 (8.8,1.5)–(8.8,8.5) 墨色、线宽 0.9、圆头，代表障碍物。",
+   "svg": "<circle cx=\"2.2\" cy=\"5\" r=\"1.6\" fill=\"#c4dbfa\" stroke=\"#2e517d\" stroke-width=\"0.5\"/><line x1=\"4.6\" y1=\"5\" x2=\"7.4\" y2=\"5\" stroke=\"#2e517d\" stroke-width=\"0.45\" stroke-dasharray=\"0.9 0.9\"/><line x1=\"8.8\" y1=\"1.5\" x2=\"8.8\" y2=\"8.5\" stroke=\"#111111\" stroke-width=\"0.9\" stroke-linecap=\"round\"/>"
+  }
+ ],
+ "assets": [
+  {
+   "id": "U-01",
+   "x": 16.5,
+   "y": 58.5,
+   "w": 50,
+   "h": 60
+  },
+  {
+   "id": "U-05",
+   "x": 204.5,
+   "y": 70,
+   "w": 22,
+   "h": 22
+  },
+  {
+   "id": "U-04",
+   "x": 252.5,
+   "y": 68,
+   "w": 15,
+   "h": 15
+  },
+  {
+   "id": "U-03",
+   "x": 252.5,
+   "y": 92,
+   "w": 15,
+   "h": 15
+  },
+  {
+   "id": "U-04",
+   "x": 253,
+   "y": 176.5,
+   "w": 16,
+   "h": 16
+  },
+  {
+   "id": "U-03",
+   "x": 252,
+   "y": 223,
+   "w": 12,
+   "h": 12
+  },
+  {
+   "id": "U-03",
+   "x": 252,
+   "y": 239,
+   "w": 12,
+   "h": 12
+  },
+  {
+   "id": "U-02",
+   "x": 19.5,
+   "y": 354.5,
+   "w": 15,
+   "h": 15
+  }
+ ],
+ "footer": {
+  "signature": {
+   "zh": "Qiming Liu · 2024",
+   "en": "Qiming Liu · 2024",
+   "de": "Qiming Liu · 2024"
+  },
+  "legend": [
+   "flow",
+   "sig",
+   "fb"
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "personal-site",
+  "private": true,
+  "type": "module",
+  "description": "Personal site of Qiming Liu. Static files, no build step, no dependencies.",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --test && node tools/check-content.mjs && node tools/sync-figures.mjs --check && node tools/check-figures.mjs && node tools/check-fonts.mjs",
+    "check:content": "node tools/check-content.mjs",
+    "check:figures": "node tools/check-figures.mjs",
+    "check:fonts": "node tools/check-fonts.mjs",
+    "sync:figures": "node tools/sync-figures.mjs",
+    "import:notes": "node tools/import-notes.mjs",
+    "check:resume": "node tools/check-resume.mjs"
+  }
+}

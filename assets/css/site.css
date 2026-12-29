@@ -1,0 +1,956 @@
+/* Qiming Liu · personal site
+   Values follow docs/design/visual-spec.md; section numbers (§) refer to it. The fonts follow
+   docs/design/typography.md ("typography §…"); their @font-face rules are in fonts.css, which
+   tools/build-fonts.py writes and every page loads before this file. */
+
+/* ---------- §2 design tokens ---------- */
+:root {
+  --bg: #ffffff;
+  --ink: #111111;
+  --ink-2: #3c3c43;
+  --ink-3: #6e6e73;
+  --line: rgba(17, 17, 17, .12);
+  --surface: #f5f5f7;
+  --surface-2: #ececef;
+  --red: #b90e0c;       /* sampled from the red folder (tools/build_drawer_assets.py prints it) */
+  --graphite: #494643;  /* sampled from the drawer's front panel */
+
+  --fs-display: clamp(34px, 5vw, 72px);
+  --fs-tile: clamp(22px, 2.4vw, 34px);
+  --fs-title: clamp(22px, 1.9vw, 28px);
+  --fs-body: 16px;
+  --fs-ui: 14px;
+  --fs-label: 13px;
+  --fs-h2: 18px;        /* heading and text of "flaws and fixes" where it is running text (phones, §7.10) */
+  --fs-note: 15px;
+
+  --pad: clamp(20px, 2.8vw, 40px);
+  --header-h: 88px;
+  --name-size: 30px;    /* font size of the name; an image in its place scales with it */
+  --vh: 100vh;
+
+  --r-1: 8px;
+  --r-2: 14px;
+  --r-3: 20px;
+  --r-4: 28px;
+  --r-5: 36px;
+
+  --shadow-paper: 0 0 0 1px rgba(17, 17, 17, .05), 0 1px 1px rgba(17, 17, 17, .04),
+                  0 8px 16px -6px rgba(17, 17, 17, .10), 0 24px 48px -16px rgba(17, 17, 17, .14);
+  --shadow-bar: 0 10px 24px -10px rgba(0, 0, 0, .45);
+
+  --t-1: 120ms;
+  --t-2: 200ms;
+  --t-3: 320ms;
+  --t-4: 480ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in: cubic-bezier(.55, 0, .9, .4);
+}
+@supports (height: 100dvh) {
+  :root { --vh: 100dvh; }
+}
+
+/* ---------- fonts (typography §5, §6) ----------
+   Chinese: headings and interface in a Hei face, content sentences in a Song face. Latin: one
+   sans-serif for all of it, a display serif for the two large lines of the home and the
+   "coming soon" page. The variables are set per language, not on :root alone: a figure or the
+   résumé carries a `lang` of its own inside a page in another language. */
+:root { font-synthesis: none; } /* no bold or italic made up by the browser */
+:root, :lang(en), :lang(de) {
+  --sys-hei: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Noto Sans CJK SC",
+             "Source Han Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  /* No SimSun: at these sizes it is a bitmap face (typography §6.2). */
+  --sys-song: "Noto Serif SC", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC";
+  --sys-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, var(--sys-hei);
+  --font-ui: "Site Sans", "Site Hei", Arial, "Helvetica Neue", Helvetica, var(--sys-hei);
+  --font-text: var(--font-ui);
+  --font-display: "Site Display", "Times New Roman", Times, serif;
+  --font-name: "Site Name", "Times New Roman", Times, serif;
+  /* What visitors wrote: system fonts only. The fonts of the site hold just the characters
+     the site itself shows, and a sentence drawn half in one face and half in another looks
+     broken (typography §6.3). */
+  --font-ugc: var(--sys-ui);
+}
+:lang(zh-CN) {
+  --font-ui: "Site Sans zh", "Site Hei", var(--sys-hei);
+  --font-text: "Site Song", var(--sys-song), var(--sys-hei);
+  --font-ugc: var(--sys-song), var(--sys-hei);
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* `font-family` is inherited as a finished list of fonts, not as the variable: every element
+   that names a language has to ask for the fonts of that language again. */
+body, [lang] { font-family: var(--font-ui); }
+/* Chinese content (typography §4.2, and the same rule carried to the résumé and the
+   guestbook). tools/font-text.mjs lists these classes too (TEXT_CLASSES): the two Chinese
+   font files are cut by that list, and tools/check-fonts.mjs compares it with this rule. */
+:lang(zh-CN) :is(.p-sum, .facts, .soon-body, .n-flaw, .n-fix, .x-note, .gb-sub, .gb-notice, .gb-tail-text) { font-family: var(--font-text); font-weight: 500; }
+body {
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+:lang(zh-CN) body { line-height: 1.75; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+h1, h2, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img, svg { display: block; }
+[hidden] { display: none !important; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+h1:focus-visible { outline: none; } /* headings only receive focus from the skip link */
+/* Only read out, never seen: no reason to fetch a font for it. */
+.vh { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; font-family: sans-serif; }
+/* While a layer is open the page behind it does not scroll (§7.7). `gutter` is set when the
+   page has a scrollbar that takes room, and --bar is its width: the room stays, so nothing
+   jumps sideways and a sheet flying back lands on its place. Not `scrollbar-gutter: stable`:
+   that also makes 1vw smaller, and everything sized in vw moves by a few pixels. */
+html.locked { overflow: hidden; }
+html.locked.gutter { padding-right: var(--bar); }
+html.locked.gutter .top { right: var(--bar); }
+
+.skip {
+  position: absolute; left: var(--pad); top: 8px; z-index: 50;
+  padding: 8px 12px; background: var(--ink); color: #fff; border-radius: 6px;
+  font-size: var(--fs-ui); line-height: 20px; text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+
+/* ---------- §3 continuous-curvature corners ---------- */
+.sq { border-radius: var(--r); }
+.sq-top { border-radius: var(--r) var(--r) 0 0; }
+@supports (corner-shape: squircle) {
+  .sq { corner-shape: squircle; border-radius: calc(var(--r) * 1.8); }
+  .sq-top { corner-shape: squircle; border-radius: calc(var(--r) * 1.8) calc(var(--r) * 1.8) 0 0; }
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .sq { corner-shape: superellipse(1.5); border-radius: calc(var(--r) * 1.33); }
+  .sq-top { corner-shape: superellipse(1.5); border-radius: calc(var(--r) * 1.33) calc(var(--r) * 1.33) 0 0; }
+}
+/* Level 2: draw Apple's corner curve with clip-path on a layer that only carries the fill,
+   so shadows and focus rings are not cut off. `--fill` is the colour of that layer. */
+.sq-fill { background: var(--fill); }
+@supports (not (corner-shape: squircle)) and (clip-path: shape(from 0 0, line to 1px 1px)) {
+  .sq-fill { background: none; position: relative; isolation: isolate; }
+  .sq-fill::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: var(--fill);
+    transition: inherit;
+    --a: calc(var(--r) * 1.528665); --b: calc(var(--r) * 1.08849296);
+    --c: calc(var(--r) * 0.86840694); --d: calc(var(--r) * 0.63149379);
+    --e: calc(var(--r) * 0.07491139); --f: calc(var(--r) * 0.37282383);
+    --g: calc(var(--r) * 0.16905956);
+    clip-path: shape(
+      from var(--a) 0,
+      hline to calc(100% - var(--a)),
+      curve to calc(100% - var(--d)) var(--e) with calc(100% - var(--b)) 0 / calc(100% - var(--c)) 0,
+      curve to calc(100% - var(--e)) var(--d) with calc(100% - var(--f)) var(--g) / calc(100% - var(--g)) var(--f),
+      curve to 100% var(--a) with 100% var(--c) / 100% var(--b),
+      vline to calc(100% - var(--a)),
+      curve to calc(100% - var(--e)) calc(100% - var(--d)) with 100% calc(100% - var(--b)) / 100% calc(100% - var(--c)),
+      curve to calc(100% - var(--d)) calc(100% - var(--e)) with calc(100% - var(--g)) calc(100% - var(--f)) / calc(100% - var(--f)) calc(100% - var(--g)),
+      curve to calc(100% - var(--a)) 100% with calc(100% - var(--c)) 100% / calc(100% - var(--b)) 100%,
+      hline to var(--a),
+      curve to var(--d) calc(100% - var(--e)) with var(--b) 100% / var(--c) 100%,
+      curve to var(--e) calc(100% - var(--d)) with var(--f) calc(100% - var(--g)) / var(--g) calc(100% - var(--f)),
+      curve to 0 calc(100% - var(--a)) with 0 calc(100% - var(--c)) / 0 calc(100% - var(--b)),
+      vline to var(--a),
+      curve to var(--e) var(--d) with 0 var(--b) / 0 var(--c),
+      curve to var(--d) var(--e) with var(--g) var(--f) / var(--f) var(--g),
+      curve to var(--a) 0 with var(--c) 0 / var(--b) 0,
+      close);
+  }
+  /* The bottom sheet is only rounded at the top. */
+  .sq-top.sq-fill::before {
+    clip-path: shape(
+      from var(--a) 0,
+      hline to calc(100% - var(--a)),
+      curve to calc(100% - var(--d)) var(--e) with calc(100% - var(--b)) 0 / calc(100% - var(--c)) 0,
+      curve to calc(100% - var(--e)) var(--d) with calc(100% - var(--f)) var(--g) / calc(100% - var(--g)) var(--f),
+      curve to 100% var(--a) with 100% var(--c) / 100% var(--b),
+      vline to 100%,
+      hline to 0,
+      vline to var(--a),
+      curve to var(--e) var(--d) with 0 var(--b) / 0 var(--c),
+      curve to var(--d) var(--e) with var(--g) var(--f) / var(--f) var(--g),
+      curve to var(--a) 0 with var(--c) 0 / var(--b) 0,
+      close);
+  }
+}
+
+/* ---------- §6.1 header ---------- */
+.top {
+  position: absolute; inset: 0 0 auto 0; z-index: 10;
+  height: var(--header-h); padding: 0 var(--pad);
+  display: flex; align-items: center; gap: 32px;
+  pointer-events: none;
+}
+.top > * { pointer-events: auto; }
+
+/* The name: a slot that holds text now and an image later (§4, assets/js/content/brand.js). */
+.name { display: block; height: calc(var(--name-size) * 32 / 30); text-decoration: none; white-space: nowrap; }
+.name-slot { display: block; height: 100%; font: 500 var(--name-size) / calc(var(--name-size) * 32 / 30) var(--font-name); }
+.name-slot img { height: 100%; width: auto; }
+
+.facets { display: flex; gap: 20px; font-size: var(--fs-ui); line-height: 20px; }
+.facets a, .lang button { color: var(--ink-3); text-decoration: none; font-weight: 400; transition: color var(--t-1); white-space: nowrap; }
+.facets a:hover, .lang button:hover { color: var(--ink); }
+.facets a[aria-current], .lang button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+/* Bold text is wider. An invisible bold copy reserves the width so nothing shifts on switching. */
+[data-reserve] { display: inline-flex; flex-direction: column; align-items: center; }
+[data-reserve]::after { content: attr(data-reserve); font-weight: 600; height: 0; visibility: hidden; overflow: hidden; white-space: nowrap; pointer-events: none; }
+body[data-view="home"] .facets { display: none; }
+
+.lang { margin-left: auto; margin-right: -10px; display: flex; gap: 2px; font-size: var(--fs-ui); line-height: 20px; }
+.lang button { padding: 12px 10px; }
+.lang .short { display: none; }
+
+/* ---------- pages and the transitions between them (§8.2) ---------- */
+.page { transition: opacity 160ms var(--ease-in); }
+.home { transition-duration: 180ms; }
+.page.leaving { opacity: 0; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.entering .rise { animation: rise var(--t-4) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.entering .slide { animation: slide-in var(--t-4) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* Language switch: the text fades out, is replaced, fades back in (§7.2). Pictures stay put;
+   a figure counts as text, because its lettering changes with the language. */
+/* On the résumé and in the guestbook only the words of the site change: what the résumé says
+   and what visitors wrote stays as it is, and stays visible. */
+.lang-out :is(.facets, .pages, .q, .tile span, .info, .l-name, .sheet-art, .leaf-body, .bar-now, .rows, .soon-text, .x-info, .cv-proj, .gb-ui) { opacity: 0; transition: opacity 100ms linear; }
+.lang-in :is(.facets, .pages, .q, .tile span, .info, .l-name, .sheet-art, .leaf-body, .bar-now, .rows, .soon-text, .x-info, .cv-proj, .gb-ui) { transition: opacity 160ms linear; }
+
+/* Before the module has rendered the right language and view. */
+html.booting body { visibility: hidden; }
+
+/* ---------- §8.1 opening ---------- */
+.hello {
+  position: fixed; left: 50%; top: 50%; z-index: 20;
+  translate: -50% -50%; transform-origin: 0 50%;
+  font-size: clamp(75px, 14vw, 196px);
+  opacity: 0; pointer-events: none; will-change: transform, opacity;
+}
+/* The slot is exactly as tall as the capitals: .625em, the `capRatio` of BRAND.hello in
+   assets/js/content/brand.js (typography §3.1). The spacing after the last letter is taken back. */
+.hello-slot {
+  display: block; height: .625em; font: 300 1em / .625 "Site Hello", "Times New Roman", serif;
+  letter-spacing: .04em; margin-right: -.04em; white-space: nowrap;
+}
+.hello-slot img { height: 100%; width: auto; }
+/* Only scripts add these classes, so without scripts the home page is simply visible. */
+.intro-pending .name, .intro-pending .lang, .intro-pending .home .rise { opacity: 0; }
+
+/* ---------- §6.2 home ---------- */
+.home {
+  min-height: var(--vh);
+  padding: var(--header-h) var(--pad) var(--pad);
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.q {
+  font-size: var(--fs-display); font-weight: 600; line-height: 1.08; letter-spacing: -.03em;
+  margin-bottom: clamp(28px, 4.5vh, 48px); max-width: 17em; text-wrap: balance;
+}
+:lang(zh-CN) .q { letter-spacing: 0; line-height: 1.2; word-break: keep-all; }
+/* The two large lines (typography §3.3, §4.1): a light display serif in English and German,
+   set larger because its lower-case letters are small; the Hei face at regular weight in Chinese. */
+:is(.q, .soon h1):not(:lang(zh-CN)) {
+  font-family: var(--font-display); font-weight: 300; font-size: calc(var(--fs-display) * 1.2);
+  letter-spacing: -.01em; line-height: 1.02; max-width: 14em;
+}
+:lang(zh-CN) :is(.q, .soon h1) { font-weight: 400; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.tile {
+  --r: var(--r-5); --fill: var(--surface);
+  height: clamp(200px, 36vh, 360px); padding: 28px 32px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  text-decoration: none; font-size: var(--fs-tile); font-weight: 600; letter-spacing: -.01em; line-height: 1.15;
+  transition: background-color var(--t-2), scale var(--t-1) var(--ease-out);
+}
+:lang(zh-CN) .tile { letter-spacing: 0; }
+.tile svg { align-self: flex-end; width: 28px; height: 28px; transition: translate var(--t-2) var(--ease-out); }
+.tile:hover { --fill: var(--surface-2); }
+.tile:hover svg { translate: 4px 0; }
+.tile:active { scale: .985; }
+.tile:focus-visible { outline-offset: 4px; }
+
+/* ---------- §6.3 engineer ---------- */
+.eng, .soon {
+  --D: clamp(240px, 21vw, 320px);                 /* width of the drawer as seen */
+  --label-w: 156px;
+  --nav-w: calc(var(--label-w) + 20px + var(--D));
+  --gap: clamp(28px, 3vw, 48px);
+  --info-min: 232px;
+  /* As tall as the viewport allows, but never so wide that the other two columns get squeezed. */
+  --paper-h: clamp(440px, calc(var(--vh) - var(--header-h) - var(--pad)),
+                   min(49.5vw, (100vw - 2 * var(--pad) - 2 * var(--gap) - var(--info-min) - var(--nav-w)) * 420 / 297));
+  --keys-h: 84px;                                 /* two rows of key caps and the space above them */
+}
+@media (hover: none), (pointer: coarse), (pointer: none) {
+  .eng, .soon { --keys-h: 0px; }
+}
+.eng {
+  min-height: var(--vh);
+  padding: var(--header-h) var(--pad) var(--pad);
+  display: grid;
+  grid-template-columns: minmax(var(--info-min), 400px) auto auto;
+  grid-template-rows: minmax(var(--paper-h), auto);
+  grid-template-areas: "info paper files";
+  align-content: start; justify-content: space-between;
+  column-gap: var(--gap);
+}
+.eng-main { display: contents; }
+
+.info {
+  grid-area: info; min-width: 0; min-height: var(--paper-h);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+}
+.p-title {
+  font-size: var(--fs-title); font-weight: 600; line-height: 1.2; letter-spacing: -.01em;
+  margin-top: -.12em; text-wrap: balance; hyphens: manual; overflow-wrap: break-word;
+}
+:lang(zh-CN) .p-title { letter-spacing: 0; line-height: 1.35; }
+.p-sum { margin-top: 16px; color: var(--ink-2); hyphens: manual; }
+.facts { font-size: var(--fs-ui); line-height: 1.45; color: var(--ink-2); }
+.facts li { padding: 10px 0; border-top: 1px solid var(--line); }
+.facts li:last-child { border-bottom: 1px solid var(--line); }
+
+/* §7.9 text links */
+.links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 20px; font-size: var(--fs-ui); font-weight: 500; line-height: 20px; }
+.links:empty { display: none; }
+.links :is(a, button) {
+  display: inline-flex; align-items: center; gap: 4px; text-decoration: none; font-weight: inherit; white-space: nowrap;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--t-2) var(--ease-out);
+}
+.links :is(a, button):hover { background-size: 100% 1px; }
+.links svg { width: 14px; height: 14px; flex: none; }
+
+/* §7.6 the stack of sheets on the table. Markup in index.html, behaviour in assets/js/ui/stack.js. */
+.paper {
+  /* For tuning. How far each sheet underneath sticks out; how its edge is drawn; where a
+     sheet goes when it is turned away. The script animates with these same properties. */
+  --sx: 10px; --sy: 6px;
+  --edge-line: rgba(17, 17, 17, .07);
+  --shadow-edge: 0 0 0 1px var(--edge-line), 0 1px 1px rgba(17, 17, 17, .04), 0 6px 12px -6px rgba(17, 17, 17, .14);
+  --turn-away: translate(-56px, -10px) rotate(-2.5deg);
+  grid-area: paper; align-self: start; height: var(--paper-h); aspect-ratio: 297 / 420; touch-action: pan-y;
+}
+.paper:focus-visible { outline: none; } /* takes the focus only when the sheet that had it is turned away */
+/* The edges go below everything in here (negative z-index); the sheets themselves have none, so
+   that the buttons over the edges (4) and the zoom badge (5) can be ordered against them. */
+.stack { position: relative; width: 100%; height: 100%; isolation: isolate; }
+.leaf { position: absolute; inset: 0; background: #fff; border-radius: 2px; box-shadow: var(--shadow-paper); }
+.paper.lifted .leaf { visibility: hidden; } /* while it is shown enlarged */
+
+/* A sheet underneath: blank paper of the same size, of which only the edge shows. */
+.edge {
+  position: absolute; inset: 0; z-index: -1; background: #fff; border-radius: 2px; box-shadow: var(--shadow-edge); pointer-events: none;
+  translate: calc(var(--k) * var(--sx)) calc(var(--k) * var(--sy));
+  transition: translate var(--t-3) var(--ease-out);
+}
+.edge[data-k="-2"] { --k: -2; z-index: -2; }
+.edge[data-k="-1"] { --k: -1; }
+.edge[data-k="1"] { --k: 1; }
+.edge[data-k="2"] { --k: 2; z-index: -2; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Under the pointer, and once as a hint, the edges on that side reach out a little further. */
+  .stack:is(.peek-next, .hint-next) .edge.after { translate: calc(var(--k) * var(--sx) + 4px) calc(var(--k) * var(--sy) + 2px); }
+  .stack.peek-prev .edge.before { translate: calc(var(--k) * var(--sx) - 4px) calc(var(--k) * var(--sy) - 2px); }
+}
+
+/* The buttons that turn the sheet lie over the edges: 12 px of the sheet, the edges (--n of
+   them, set by the script), and 14 px beyond. */
+.turn { position: absolute; top: 0; bottom: 0; z-index: 4; width: calc(26px + var(--n, 1) * var(--sx)); border-radius: 6px; }
+.turn-next { left: calc(100% - 12px); bottom: calc(var(--n, 1) * var(--sy) * -1); }
+.turn-prev { right: calc(100% - 12px); top: calc(var(--n, 1) * var(--sy) * -1); }
+.turn:focus-visible { outline-offset: 2px; }
+
+/* The figure, and the button that enlarges a sheet. */
+.sheet-art { position: absolute; inset: 0; overflow: hidden; border-radius: 2px; container-type: size; }
+.sheet-art > * { display: block; width: 100%; height: 100%; }
+.paper-open { position: absolute; inset: 0; width: 100%; height: 100%; cursor: zoom-in; border-radius: 2px; }
+.paper-open:focus-visible { border-radius: 6px; }
+.zoom-badge {
+  position: absolute; z-index: 5; right: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 1px var(--line);
+  display: grid; place-items: center; opacity: 0; transition: opacity var(--t-2);
+}
+.zoom-badge svg { width: 16px; height: 16px; }
+.paper-open:hover .zoom-badge, .paper-open:focus-visible .zoom-badge { opacity: 1; }
+@media (hover: none) { .zoom-badge { opacity: 1; } }
+
+/* The second and third sheet (§7.10, §7.11; markup: assets/js/ui/leaves.js). Like the figure,
+   each is laid out at a fixed 1188 × 1680 px and scaled as a whole to the sheet; all lengths
+   below are in that size. On phones the same markup is running text: see the phone block. */
+.leaf-body { position: absolute; inset: 0; overflow: hidden; border-radius: 2px; }
+.canvas-box { position: relative; overflow: hidden; } /* the same sheet where it is shown enlarged */
+.canvas {
+  position: absolute; top: 0; left: 0; width: 1188px; height: 1680px;
+  transform-origin: 0 0; transform: scale(calc(var(--sheet-width, 1188) / 1188));
+  color: var(--ink); font-kerning: normal; text-rendering: geometricPrecision;
+}
+
+/* §7.10 flaws and fixes: two columns, the flaw on the left and its fix beside it */
+.doc { padding: 104px 84px 84px; font-size: 27px; line-height: 1.5; hyphens: manual; overflow-wrap: break-word; }
+.doc:lang(zh-CN) { font-size: 34px; line-height: 1.7; }
+/* Side by side, the two column heads are the heading; the <h2> is for screen readers. */
+.doc-h { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.doc-cols, .doc-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; }
+.doc-cols { padding-bottom: 26px; font-size: 40px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.doc:lang(zh-CN) .doc-cols { letter-spacing: 0; }
+.doc-item { padding: 24px 0; border-top: 2.4px solid var(--line); }
+.doc-item:last-child { border-bottom: 2.4px solid var(--line); }
+.doc p { text-wrap: pretty; }
+.n-fix { color: var(--ink-2); }
+.n-fix svg { display: none; }
+
+/* §7.11 demo videos: one row per video, its cover on the left */
+.reel { padding: 104px 84px 84px; }
+.clips { display: grid; row-gap: 72px; }
+.clip { display: grid; grid-template-columns: 640px minmax(0, 1fr); column-gap: 40px; align-items: start; width: 100%; text-align: left; }
+.clip-cover { --r: 28px; position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface); }
+.clip-cover img { width: 100%; height: 100%; object-fit: cover; transition: scale var(--t-3) var(--ease-out); }
+.clip-play {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 104px; height: 104px; border-radius: 50%;
+  background: #fff; color: var(--ink); display: grid; place-items: center;
+  box-shadow: 0 0 0 2.4px var(--line), 0 14px 32px -14px rgba(0, 0, 0, .35);
+  transition: scale var(--t-1) var(--ease-out);
+}
+.clip-play svg { width: 38px; height: 38px; margin-left: 5px; }
+.clip-text { display: block; padding-top: 4px; }
+.clip-cap { display: block; font-size: 30px; font-weight: 500; line-height: 1.35; }
+.clip-time { display: block; margin-top: 8px; font-size: 26px; line-height: 1.3; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (hover: hover) { .clip:hover .clip-cover img { scale: 1.03; } }
+.clip:active .clip-play { scale: .94; }
+/* The ring goes round the cover, where the eye is, not round the whole row. */
+.clip:focus-visible { outline: none; }
+.clip:focus-visible .clip-cover { outline: 5px solid var(--ink); outline-offset: 7px; }
+
+/* A3 figures (docs/design/figure-spec.md). Markup: assets/js/lib/figure-build.js. Laid out at a
+   fixed 1188 × 1680 px, 4 px to the canvas unit, and scaled as a whole to the box (§12). */
+.fig-box { position: relative; overflow: hidden; }
+.fig {
+  position: absolute; top: 0; left: 0; width: 1188px; height: 1680px;
+  transform-origin: 0 0; transform: scale(calc(var(--sheet-width, 1188) / 1188));
+  font-family: var(--font-ui); font-kerning: normal; text-rendering: geometricPrecision;
+}
+.fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fig-t { position: absolute; display: flex; align-items: center; white-space: pre; letter-spacing: -.01em; }
+.fig:lang(zh-CN) .fig-t { letter-spacing: 0; }
+.fig-t > span { display: block; flex: none; }
+.fig-t.l1 { font-size: 36px; line-height: 44px; }   /* §5: the four sizes, × 4 */
+.fig-t.l2 { font-size: 27px; line-height: 34px; }
+.fig-t.l3 { font-size: 22.4px; line-height: 28px; }
+.fig-t.l4 { font-size: 18px; line-height: 24px; }
+.fig-t.w4 { font-weight: 400; }
+.fig-t.w5 { font-weight: 500; }
+.fig-t.w6 { font-weight: 600; }
+.fig-t.al-l { justify-content: flex-start; text-align: left; }
+.fig-t.al-c { justify-content: center; text-align: center; }
+.fig-t.al-r { justify-content: flex-end; text-align: right; }
+.fig-t.c-ink { color: #111111; }                     /* §6; the figures bring their own red */
+.fig-t.c-ink2 { color: #3c3c43; }
+.fig-t.c-ink3 { color: #6e6e73; }
+.fig-t.c-red { color: #d2161e; }
+.fig-g { display: inline-block; width: 16px; height: 16px; margin-right: 4px; vertical-align: -.16em; }
+
+/* §7.3 drawer navigation */
+.files { grid-area: files; align-self: start; height: var(--paper-h); display: flex; flex-direction: column; justify-content: center; align-items: flex-end; }
+.files-inner { position: relative; display: grid; grid-template-columns: var(--label-w) 20px var(--D); }
+.files-inner .drawer-slot { grid-column: 3; }
+
+/* One link per project. It spans its whole row: the name, the short line, and the row of the
+   drawer picture beside them, so clicking the folder and clicking the name are the same thing. */
+.labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.labels a {
+  position: absolute; right: 0; top: var(--y); height: var(--h);
+  translate: 0 -50%; transform: translateY(var(--shift, 0%));
+  transition: transform var(--t-3) var(--ease-out), color var(--t-1);
+  display: flex; align-items: center; pointer-events: auto;
+  text-decoration: none; font-size: var(--fs-label); line-height: 1.25; font-weight: 500; color: var(--ink-3);
+}
+.labels .l-name { white-space: nowrap; text-align: right; }
+.labels .l-dash { flex: none; width: 12px; height: 1px; margin-left: 8px; background: rgba(17, 17, 17, .22); transition: background-color var(--t-2), height var(--t-2); }
+.labels .l-row { flex: none; width: var(--D); align-self: stretch; }
+.labels a:hover { color: var(--ink); }
+.labels a[aria-current] { color: var(--ink); font-weight: 600; }
+.labels a[aria-current] .l-dash { height: 2px; background: var(--red); }
+/* The link's box runs across the picture; the ring goes round the name, where the eye is. */
+.labels a:focus-visible { outline: none; }
+.labels a:focus-visible .l-name { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+
+/* The drawer picture. Geometry comes from assets/js/lib/drawer-geometry.js as custom properties. */
+.drawer { position: relative; width: var(--D); aspect-ratio: var(--aspect, 0.926); }
+.drawer-frame {
+  position: absolute; left: var(--frame-left); top: var(--frame-top); width: var(--frame-w); aspect-ratio: 6 / 7;
+  container-type: inline-size; pointer-events: none; user-select: none; -webkit-user-select: none;
+}
+.drawer-base { position: absolute; inset: 0; width: 100%; height: 100%; }
+.drawer-inside { position: absolute; inset: 0 0 var(--inside-bottom) 0; overflow: hidden; }
+.folder {
+  position: absolute; top: 0; left: var(--folder-left); width: var(--folder-w); aspect-ratio: var(--folder-aspect);
+  transform: translateY(var(--ty)); transition: transform var(--t-3) var(--ease-out);
+}
+.folder-lift { position: absolute; inset: 0; transition: translate var(--t-1) var(--ease-out); }
+.folder .k {
+  position: absolute; top: 0; left: 0; width: 100%; opacity: 0;
+  filter: drop-shadow(0 -1px 1.7px rgba(0, 0, 0, .2));
+  filter: drop-shadow(0 -.25cqw .45cqw rgba(0, 0, 0, .2));
+}
+.folder .k-back { height: var(--back-h); }
+.folder .k-front { height: var(--front-h); }
+.folder .k-selected { left: var(--selected-left); width: var(--selected-w); height: 100%; }
+/* Red fades in over the white folder and out again; the white one is simply there underneath. */
+.folder .k-selected { transition: opacity var(--t-2) linear; }
+.folder[data-kind="back"] .k-back,
+.folder[data-kind="front"] .k-front,
+.folder[data-kind="selected"] .k-selected { opacity: 1; }
+.folder[data-kind="selected"] .k-back,
+.folder[data-kind="selected"] .k-front { transition: opacity 0s linear var(--t-2); }
+.folder.hover:not([data-kind="selected"]) .folder-lift { translate: 0 -2px; }
+.drawer.still .folder, .drawer.still .folder .k { transition: none !important; }
+
+/* §7.4 key caps */
+.keys {
+  position: relative; z-index: 2; width: var(--D); height: 66px; margin-top: 18px;
+  display: grid; grid-template: 30px 30px / repeat(3, 30px); gap: 6px; justify-content: center;
+}
+/* The four arrow keys as they sit on a keyboard. */
+.key[data-key="up"] { grid-area: 1 / 2; }
+.key[data-key="left"] { grid-area: 2 / 1; }
+.key[data-key="down"] { grid-area: 2 / 2; }
+.key[data-key="right"] { grid-area: 2 / 3; }
+.key {
+  --r: var(--r-1);
+  width: 30px; height: 30px; display: grid; place-items: center; color: var(--ink-2);
+  background: #fff; border: 1px solid rgba(17, 17, 17, .16); border-bottom-width: 2px;
+  transition: translate 80ms, background-color 80ms, opacity var(--t-2);
+}
+.key svg { width: 14px; height: 14px; }
+.key:active:not(:disabled), .key.down:not(:disabled) { translate: 0 1px; background: var(--surface); border-bottom-width: 1px; margin-bottom: 1px; }
+.key:disabled { opacity: .32; cursor: default; }
+/* shown only to a mouse or trackpad: (hover: hover) and (pointer: fine) */
+@media (hover: none), (pointer: coarse), (pointer: none) { .keys { display: none; } }
+
+/* ---------- §6.4 coming soon ---------- */
+.soon {
+  min-height: max(var(--vh), 560px);
+  padding: var(--header-h) var(--pad) var(--pad);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 48px;
+  overflow-x: clip; /* the white margin of the drawer picture may reach a pixel past the page edge */
+}
+.soon h1 { font-size: var(--fs-display); font-weight: 600; line-height: 1.08; letter-spacing: -.03em; }
+:lang(zh-CN) .soon h1 { letter-spacing: 0; line-height: 1.2; }
+.soon-body { margin-top: 20px; font-size: 18px; color: var(--ink-2); max-width: 30em; }
+.soon .links { margin-top: 28px; font-size: 16px; }
+.soon .links svg { width: 16px; height: 16px; }
+/* The empty drawer sits exactly where the full one does on the engineer page. */
+.soon .drawer-slot { align-self: start; height: var(--paper-h); padding-bottom: var(--keys-h); display: flex; align-items: center; }
+
+/* ---------- the handle and the bottom sheet (§7.8) ---------- */
+.bar, .sheet-layer { display: none; }
+
+/* ---------- §7.7 the sheet, enlarged ---------- */
+.lightbox { position: fixed; inset: 0; z-index: 40; background: #fff; }
+.lb-view { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; touch-action: none; }
+.lb-paper {
+  position: relative; flex: none;
+  width: min(100vw - 16px, (var(--vh) - 48px) * 297 / 420); aspect-ratio: 297 / 420;
+  background: #fff; border-radius: 2px; box-shadow: var(--shadow-paper);
+  transform-origin: 50% 50%;
+}
+.lb-zoom { position: absolute; inset: 0; width: 100%; height: 100%; cursor: zoom-in; touch-action: none; }
+.lightbox.zoomed .lb-zoom { cursor: zoom-out; }
+.lightbox.dragging .lb-zoom { cursor: grabbing; }
+.lb-zoom:focus-visible { outline-offset: -4px; }
+.lb-close {
+  position: absolute; top: 20px; right: 20px; z-index: 2; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--surface); display: grid; place-items: center; transition: background-color var(--t-1);
+}
+.lb-close:hover { background: var(--surface-2); }
+.lb-close:focus-visible { border-radius: 50%; }
+.lb-close svg { width: 18px; height: 18px; }
+
+/* ---------- §7.11 a demo video, playing ---------- */
+.player { position: fixed; inset: 0; z-index: 41; background: #fff; display: grid; place-items: center; }
+.pl-box { position: relative; width: min(100vw - 2 * var(--pad), (var(--vh) - 176px) * 16 / 9, 1280px); }
+.pl-frame { --r: var(--r-2); position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #111; box-shadow: var(--shadow-paper); }
+.pl-frame video, .pl-still { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pl-frame video { background: #111; }
+.pl-frame video:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 0; } /* inside: the frame clips */
+.pl-still { object-fit: cover; }
+/* The caption hangs below the frame, so that the frame itself is in the middle of the screen. */
+.pl-cap { position: absolute; left: 0; right: 0; top: calc(100% + 14px); font-size: var(--fs-ui); line-height: 1.45; color: var(--ink-2); }
+.pl-silent { color: var(--ink-3); }
+/* A phone held upright: from edge to edge. */
+@media (max-width: 767px) and (min-height: 501px) {
+  .pl-box { width: 100vw; }
+  .pl-frame { --r: 0px; box-shadow: none; }
+  .pl-cap { padding: 0 var(--pad); }
+}
+/* A low window (a phone on its side): as large as fits; the caption is still read out. */
+@media (max-height: 500px) {
+  .pl-box { width: min(100vw - 144px, (var(--vh) - 24px) * 16 / 9); }
+  .pl-cap { top: 0; right: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* ---------- tablet, 768–1199 (§6.3) ---------- */
+@media (max-width: 1199px) {
+  .eng {
+    --D: clamp(200px, 26vw, 260px);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "paper files" "paper info";
+    grid-template-rows: auto 1fr;
+    gap: 36px 28px; justify-content: normal;
+    padding-bottom: calc(var(--pad) + 16px);
+  }
+  .paper { width: 100%; max-width: 520px; height: auto; }
+  .files { height: auto; }
+  .info { min-height: 0; justify-content: flex-start; gap: 28px; width: var(--nav-w); justify-self: end; }
+  .p-title { margin-top: 0; }
+  .soon .drawer-slot { align-self: center; height: auto; padding-bottom: 0; }
+}
+
+/* ---------- handle mode: phones, and tablets whose pointer is a finger ----------
+   On a tablet a drawer row is 22–29 px tall, too small to hit with a finger (§10), so touch
+   tablets get the phone's handle and bottom sheet. The same query is in assets/js/main.js. */
+@media (max-width: 767px), (max-width: 1199px) and (pointer: coarse) {
+  .files-inner, .keys { display: none; }
+  .eng { grid-template-areas: "paper info"; grid-template-rows: auto; padding-bottom: 112px; }
+  .files {
+    position: fixed; z-index: 30; left: 50%; translate: -50% 0;
+    width: min(100vw - 24px, 560px); height: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    display: block;
+  }
+  html.locked.gutter .files { left: calc(50% - var(--bar) / 2); }
+  .bar {
+    --r: var(--r-3); --fill: var(--graphite);
+    width: 100%; height: 56px; padding: 0 16px 0 18px;
+    display: flex; align-items: center; gap: 12px;
+    color: #fff; text-align: left; box-shadow: var(--shadow-bar);
+  }
+  .bar .mark, .row .mark { flex: none; width: 22px; height: 14px; border-radius: 4px 4px 1px 1px; background: var(--red); }
+  .bar-now { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+  .bar-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-count { font-size: 13px; line-height: 20px; color: rgba(255, 255, 255, .62); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar svg { flex: none; width: 18px; height: 18px; }
+  .bar:focus-visible { outline-color: #fff; outline-offset: -5px; border-radius: 14px; }
+
+  .sheet-layer { display: block; position: fixed; inset: 0; z-index: 31; visibility: hidden; transition: visibility 0s 260ms; }
+  .sheet-layer.open { visibility: visible; transition: visibility 0s; }
+  .scrim { position: absolute; inset: 0; background: rgba(17, 17, 17, .36); opacity: 0; transition: opacity var(--t-3); }
+  .sheet-layer.open .scrim { opacity: 1; }
+  .sheet {
+    --r: var(--r-4); --fill: #fff; --D: min(56vw, 230px);
+    position: absolute; left: 50%; bottom: 0; width: min(100vw, 560px);
+    translate: -50% 105%; transition: translate 260ms var(--ease-in);
+    overflow: hidden;
+  }
+  .sheet-layer.open .sheet { translate: -50% 0; transition: translate 420ms var(--ease-out); }
+  .sheet.dragging { transition: none !important; }
+  .sheet-scroll { max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; padding: 10px 20px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  /* z-index: the drawer picture has a white margin of its own that reaches up over the handle */
+  .sheet-grab { position: relative; z-index: 3; width: 36px; height: 5px; border-radius: 99px; background: #d1d1d6; margin: 0 auto 18px; }
+  .sheet-grab, .sheet .drawer { touch-action: none; }
+  /* The picture's own white margin already separates it from the handle above. */
+  .sheet .drawer { margin: 0 auto 18px; }
+  .sheet .drawer-hit { position: absolute; left: 0; right: 0; top: var(--y); height: var(--h); translate: 0 -50%; transform: translateY(var(--shift, 0%)); transition: transform var(--t-3) var(--ease-out); z-index: 2; cursor: pointer; }
+  .rows { position: relative; z-index: 2; background: #fff; }
+  .row { width: 100%; height: 52px; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); font-size: 16px; line-height: 20px; color: var(--ink-2); text-align: left; }
+  .row .mark { opacity: 0; transition: opacity var(--t-2); }
+  .row .row-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row[aria-current] { color: var(--ink); font-weight: 600; }
+  .row[aria-current] .mark { opacity: 1; }
+  .row:focus-visible { outline-offset: -2px; }
+}
+@media (min-width: 768px) and (max-width: 1199px) and (pointer: coarse) {
+  .sheet { --r: var(--r-4); }
+  .sheet-scroll { padding-left: 28px; padding-right: 28px; }
+}
+
+/* ---------- phone, below 768 ---------- */
+@media (max-width: 767px) {
+  :root { --header-h: 64px; --name-size: 26px; }
+  .facets { display: none; }
+  .lang .full { display: none; }
+  .lang .short { display: inline; }
+  .lang button { padding: 12px 8px; min-width: 40px; }
+  .lang [data-reserve]::after { content: attr(data-reserve-short); }
+
+  .q { font-size: 34px; margin-bottom: 24px; }
+  .tiles { grid-template-columns: 1fr; gap: 12px; }
+  .tile { --r: var(--r-4); height: 128px; padding: 20px 22px; }
+  .tile svg { width: 24px; height: 24px; }
+
+  .eng { grid-template-columns: minmax(0, 1fr); grid-template-areas: "paper" "info"; row-gap: 28px; }
+  .info { width: auto; justify-self: stretch; gap: 24px; }
+
+  /* The stack. Scaled to this width the second and third sheet could not be read, so here
+     they are running text and a sheet is as long as its text, though never shorter than A3
+     (§7.10). The figure stays A3. The stack is as tall as the sheet on top. */
+  .paper { --sx: 7px; --sy: 4px; --turn-away: translate(-40px, -8px) rotate(-2.5deg); max-width: none; height: auto; aspect-ratio: auto; }
+  .stack { height: auto; }
+  .leaf { position: relative; inset: auto; aspect-ratio: 297 / 420; }
+  .leaf-body { position: static; overflow: visible; }
+  .leaf .canvas { position: static; width: auto; height: auto; transform: none; }
+  .leaf[data-leaf="notes"] .paper-open { display: none; } /* read where it is: nothing to enlarge */
+  /* 16 px of the sheet and the whole page margin beside it */
+  .turn { width: calc(16px + var(--pad)); }
+  .turn-next { left: calc(100% - 16px); }
+  .turn-prev { right: calc(100% - 16px); }
+
+  .leaf .doc { padding: 26px 20px 28px; font-size: var(--fs-note); line-height: 1.55; }
+  .leaf .doc:lang(zh-CN) { font-size: var(--fs-note); line-height: 1.7; }
+  .leaf .doc-h {
+    position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal;
+    padding-bottom: 14px; font-size: var(--fs-h2); font-weight: 600; line-height: 1.3; letter-spacing: -.01em; text-wrap: balance;
+  }
+  .leaf .doc:lang(zh-CN) .doc-h { letter-spacing: 0; }
+  .leaf .doc-cols { display: none; }
+  /* One under the other: the flaw, then its fix behind an arrow. */
+  .leaf .doc-item { display: block; padding: 16px 0; border-top-width: 1px; }
+  .leaf .doc-item:last-child { border-bottom-width: 1px; }
+  .leaf .n-fix { position: relative; margin-top: 8px; padding-left: 24px; }
+  .leaf .n-fix svg {
+    display: block; position: absolute; left: 0; width: 16px; height: 16px; color: var(--ink-3);
+    top: .28em; top: calc((1lh - 16px) / 2); /* level with the first line */
+  }
+
+  .leaf .reel { padding: 20px; }
+  .leaf .clips { row-gap: 20px; }
+  .leaf .clip { display: block; }
+  .leaf .clip-cover { --r: var(--r-2); }
+  .leaf .clip-play { width: 44px; height: 44px; box-shadow: 0 0 0 1px var(--line), 0 6px 14px -6px rgba(0, 0, 0, .35); }
+  .leaf .clip-play svg { width: 16px; height: 16px; margin-left: 2px; }
+  .leaf .clip-text { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 10px; }
+  .leaf .clip-cap { font-size: 14px; font-weight: 400; line-height: 1.45; color: var(--ink-2); }
+  .leaf .clip-time { margin-top: 0; font-size: 14px; line-height: 1.45; }
+  .leaf .clip:focus-visible .clip-cover { outline-width: 2px; outline-offset: 3px; }
+
+  .soon {
+    --D: 220px;
+    min-height: var(--vh); grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 48px;
+    padding-top: calc(var(--header-h) + 56px);
+  }
+  .soon h1 { font-size: 34px; }
+  .soon-body { font-size: 16px; }
+  .soon .drawer-slot { display: block; }
+  .soon .drawer { margin: 0 auto; }
+}
+
+/* ---------- the résumé and the guestbook ----------
+   Values follow docs/design/resume-guestbook-spec.md; numbers in square brackets are its
+   sections. Markup in index.html, behaviour in assets/js/ui/resume.js and ui/guestbook.js. */
+
+/* [1] The two entries in the header, between the two sides and the languages. */
+.pages { margin-left: auto; display: flex; gap: 20px; font-size: var(--fs-ui); line-height: 20px; }
+.pages a { display: flex; align-items: center; padding: 12px 0; color: var(--ink-3); text-decoration: none; font-weight: 400; white-space: nowrap; transition: color var(--t-1); }
+.pages a:hover { color: var(--ink); }
+.pages a[aria-current] { color: var(--ink); font-weight: 600; }
+.pages svg { display: none; width: 14px; height: 14px; flex: none; }
+.pages + .lang { margin-left: 0; }
+.intro-pending .pages { opacity: 0; }
+/* Narrower than this there is no room for them beside the two sides: only the home page,
+   which does not show the two sides, keeps them. */
+@media (max-width: 1023px) {
+  body:not([data-view="home"]) .pages { display: none; }
+  body:not([data-view="home"]) .pages + .lang { margin-left: auto; }
+}
+
+/* [2] Both pages: a few lines of text on the left, one long sheet of paper in the middle. */
+.xpage {
+  --gap: clamp(28px, 3vw, 48px);
+  min-height: var(--vh);
+  padding: var(--header-h) var(--pad) 72px;
+  display: grid; align-items: start; align-content: start;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 880px) minmax(0, 1fr);
+  column-gap: var(--gap);
+}
+.x-info { position: sticky; top: var(--pad); min-width: 0; }
+.x-info h1 { font-size: var(--fs-title); font-weight: 600; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
+:lang(zh-CN) .x-info h1 { letter-spacing: 0; line-height: 1.35; }
+.x-note { margin-top: 12px; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+:lang(zh-CN) .x-note { line-height: 1.65; }
+.x-actions { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.x-sub { margin-top: 10px; font-size: var(--fs-label); line-height: 1.5; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+/* The same paper as on the engineer page, but one sheet that is read downwards: no edges
+   of other sheets under it. */
+.long-paper { min-width: 0; background: #fff; border-radius: 2px; box-shadow: var(--shadow-paper); padding: 48px 64px 56px; }
+
+/* A text link with its icon (§7.9 of the visual spec), and the quiet one that only "refresh" uses. */
+.tlink {
+  display: inline-flex; align-items: center; gap: 4px; padding: 6px 0;
+  font-size: var(--fs-ui); font-weight: 500; line-height: 20px; color: var(--ink); text-decoration: none; white-space: nowrap;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 5px) / 0 1px no-repeat;
+  transition: background-size var(--t-2) var(--ease-out), color var(--t-1);
+}
+.tlink:hover { background-size: 100% 1px; }
+.tlink svg { width: 14px; height: 14px; flex: none; }
+.tlink.quiet { color: var(--ink-3); }
+.tlink.quiet:hover { color: var(--ink); }
+.tlink[aria-disabled="true"] { cursor: default; }
+/* The one button: "write on GitHub". Grey like the two tiles of the home page, never red. */
+.btn {
+  --r: var(--r-2); --fill: var(--surface);
+  display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 18px;
+  font-size: var(--fs-ui); font-weight: 500; line-height: 20px; color: var(--ink); text-decoration: none; white-space: nowrap;
+  transition: background-color var(--t-2);
+}
+.btn:hover { --fill: var(--surface-2); }
+.btn svg { width: 14px; height: 14px; flex: none; }
+@keyframes turn-round { to { rotate: 360deg; } }
+.busy svg { animation: turn-round .8s linear infinite; }
+
+/* [3] The résumé. Two sizes of type only: --fs-body in bold for the headings of sections and
+   entries, --fs-note for the rest. */
+.cv { font-size: var(--fs-note); line-height: 1.55; color: var(--ink-2); }
+.cv :where(dl, dd, h3) { margin: 0; }
+.cv-contact { display: flex; flex-wrap: wrap; gap: 4px 32px; margin-bottom: 28px; font-size: var(--fs-ui); line-height: 20px; }
+.cv-contact div { display: flex; gap: 10px; min-width: 0; }
+.cv-contact dt { color: var(--ink-3); white-space: nowrap; }
+.cv-contact dd { min-width: 0; overflow-wrap: anywhere; }
+.cv-contact a, .cv-ext {
+  color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+  text-decoration-color: rgba(17, 17, 17, .3); transition: text-decoration-color var(--t-1);
+}
+.cv-contact a { font-weight: 500; }
+.cv-contact a:hover, .cv-ext:hover { text-decoration-color: currentColor; }
+.cv-sec { display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 32px; padding: 28px 0; border-top: 1px solid var(--line); }
+.cv-sec:last-child { padding-bottom: 0; }
+.cv-sec h2 { font-size: var(--fs-body); font-weight: 600; line-height: 1.35; color: var(--ink); text-wrap: balance; }
+.cv-entry + .cv-entry { margin-top: 22px; }
+.cv-head { display: flex; align-items: baseline; gap: 20px; }
+.cv-title { flex: 1; min-width: 0; font-size: var(--fs-body); font-weight: 600; line-height: 1.35; color: var(--ink); text-wrap: pretty; }
+/* The number of an entry hangs in front of its title; whatever follows lines up with the title's text. */
+.cv-marker { display: inline-block; min-width: 1.75rem; text-indent: 0; color: var(--ink-3); font-weight: 400; }
+.cv-entry.marked .cv-title { padding-left: 1.75rem; text-indent: -1.75rem; }
+.cv-entry.marked :is(.cv-sub, .cv-text, .cv-points, .cv-foot) { margin-left: 1.75rem; }
+.cv-date { flex: none; font-size: var(--fs-ui); line-height: 20px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cv-sub { margin-top: 2px; }
+.cv-text { text-wrap: pretty; }
+.cv-head + .cv-text { margin-top: 4px; }
+.cv-points { margin-top: 6px; }
+.cv-points li { position: relative; padding-left: 16px; text-wrap: pretty; }
+.cv-points li + li { margin-top: 4px; }
+.cv-points li::before { content: ""; position: absolute; left: 3px; top: calc(.775em - 2px); width: 4px; height: 4px; border-radius: 50%; background: var(--ink-3); }
+.cv b { font-weight: 600; color: var(--ink); }
+/* There is no italic file. The titles of a conference and its proceedings are italic by
+   convention, so here, and only here, the browser may slant the upright face. */
+.cv i { font-style: italic; font-synthesis: style; }
+/* [3.5] The DOI inside the citation leads to the publisher. */
+.cv-ext { white-space: nowrap; }
+.cv-ext svg { display: inline-block; width: 12px; height: 12px; margin-left: 2px; vertical-align: -1px; }
+/* [3.4] The way to the project on this site: a small folder tab, the project's name, an arrow.
+   Grey like the white folders: red would say "this is the one that is open". */
+.cv-foot { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+.cv-proj { display: inline-flex; align-items: center; gap: 8px; padding: 6px 0; font-size: var(--fs-ui); font-weight: 500; line-height: 20px; color: var(--ink); text-decoration: none; }
+.cv-proj .tab { flex: none; width: 18px; height: 12px; border-radius: 4px 4px 1px 1px; background: var(--surface-2); box-shadow: inset 0 0 0 1px rgba(17, 17, 17, .28); transition: translate var(--t-1) var(--ease-out); }
+.cv-proj .lbl { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--t-2) var(--ease-out); }
+.cv-proj svg { width: 14px; height: 14px; flex: none; margin-left: -4px; transition: translate var(--t-2) var(--ease-out); }
+.cv-proj:hover .lbl { background-size: 100% 1px; }
+.cv-proj:hover .tab { translate: 0 -2px; }
+.cv-proj:hover svg { translate: 3px 0; }
+
+/* [4] The guestbook: entries one under the other on one sheet, not a card each. */
+.gb-paper { padding: 20px 64px 28px; }
+.gb-list > li { display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 32px; padding: 20px 0; border-top: 1px solid var(--line); }
+.gb-list > li:first-child { border-top: 0; }
+/* Name and mark side by side, the date under them; a mark that has no room starts a line of its own. */
+.gb-meta { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; align-content: start; gap: 2px 6px; font-size: var(--fs-ui); line-height: 20px; }
+.gb-author {
+  font-family: var(--sys-ui);
+  display: inline-block; max-width: 100%; overflow-wrap: anywhere; color: var(--ink); font-weight: 600; text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--t-2) var(--ease-out);
+}
+.gb-author:hover { background-size: 100% 1px; }
+.gb-owner { padding: 0 7px; border-radius: 9px; background: var(--surface); font-size: var(--fs-label); font-weight: 500; line-height: 18px; color: var(--ink-2); white-space: nowrap; }
+.gb-date { flex: 0 0 100%; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* What a visitor wrote: shown as it was typed, line breaks included, and never as markup.
+   Text and login name in system fonts (typography §6.3). */
+.gb-text { font-family: var(--font-ugc); font-size: var(--fs-body); line-height: 1.6; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+:lang(zh-CN) .gb-text { line-height: 1.75; }
+.gb-readmore { margin-top: 6px; }
+.gb-more, .gb-tail { padding-top: 16px; border-top: 1px solid var(--line); }
+.gb-tail { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink-3); }
+.gb-notice { --r: var(--r-1); --fill: var(--surface); margin: 16px 0 4px; padding: 10px 14px; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink-2); }
+/* The four states without a list: the words on the left, in the middle of the height. */
+.gb-state { min-height: 220px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; }
+.gb-state p { max-width: 30em; font-size: var(--fs-body); color: var(--ink-2); text-wrap: pretty; }
+.gb-state .big { max-width: none; font-size: var(--fs-title); font-weight: 600; line-height: 1.25; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+:lang(zh-CN) .gb-state .big { letter-spacing: 0; line-height: 1.35; }
+/* Waiting for the first answer: three entries' worth of grey bars. */
+@keyframes breathe { 50% { opacity: .45; } }
+.gb-wait { animation: breathe 1.4s ease-in-out infinite; }
+.gb-wait span { display: block; height: 12px; border-radius: 6px; background: var(--surface); }
+.gb-wait .a { width: 96px; }
+.gb-wait .b { width: 72px; margin-top: 10px; }
+.gb-wait .c { width: 92%; }
+.gb-wait .d { width: 64%; margin-top: 12px; }
+
+/* 1199 px and narrower: the text above the paper. */
+@media (max-width: 1199px) {
+  .xpage { grid-template-columns: minmax(0, 880px); row-gap: 24px; }
+  .x-info { position: static; padding-top: 4px; }
+}
+@media (max-width: 767px) {
+  /* [1] On the home page of a phone the two entries stand on a line of their own under the
+     header; the page keeps that line free even where its content fills the screen. */
+  body[data-view="home"] .pages { position: absolute; left: var(--pad); top: calc(var(--header-h) - 2px); margin: 0; gap: 24px; font-size: var(--fs-body); }
+  body[data-view="home"] .pages a { gap: 4px; color: var(--ink); font-weight: 500; }
+  body[data-view="home"] .pages [data-reserve]::after { content: none; }
+  body[data-view="home"] .pages svg { display: block; }
+  body[data-view="home"] .pages + .lang { margin-left: auto; }
+  .home { padding-top: calc(var(--header-h) + 44px); }
+
+  .xpage { padding-bottom: 48px; row-gap: 20px; }
+  .x-info { padding-top: 8px; }
+  .x-actions { margin-top: 14px; gap: 4px 20px; }
+  .long-paper { padding: 28px 20px 32px; }
+  .tlink { padding: 12px 0; background-position: 0 calc(100% - 11px); } /* 44 px to touch */
+
+  .cv-contact { margin-bottom: 24px; }
+  .cv-sec { display: block; padding: 24px 0; }
+  .cv-sec h2 { margin-bottom: 16px; }
+  .cv-head { flex-wrap: wrap; gap: 0 16px; }
+  .cv-title { flex: 1 1 100%; }
+  .cv-date { margin-top: 2px; }
+  .cv-entry.marked .cv-date { margin-left: 1.75rem; }
+  .cv-foot { margin-top: 0; }
+  .cv-proj { padding: 12px 0; }
+
+  .gb-paper { padding: 8px 20px 20px; }
+  .gb-list > li { display: block; padding: 18px 0; }
+  .gb-meta { gap: 0 10px; }
+  .gb-owner { margin-left: -4px; }
+  .gb-date { flex: 0 1 auto; }
+  .gb-text { margin-top: 6px; }
+  .gb-wait .c { margin-top: 14px; }
+  .gb-state { min-height: 180px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .busy svg, .gb-wait { animation: none; }
+  .cv-proj .tab, .cv-proj svg { transition: none; }
+  .cv-proj:hover .tab, .cv-proj:hover svg { translate: none; }
+}
+
+/* ---------- §8.4 reduced motion: fades only ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .entering .rise, .entering .slide { animation: fade-in var(--t-2) linear both; animation-delay: 0s; }
+  .folder, .labels a, .sheet .drawer-hit, .folder-lift { transition: none !important; }
+  .sheet, .sheet-layer.open .sheet { transition: none; }
+  .tile svg, .tile { transition: background-color var(--t-2); }
+  .tile:active { scale: none; }
+  .tile:hover svg { translate: none; }
+  .edge, .clip-cover img, .clip-play { transition: none; }
+  .clip:hover .clip-cover img, .clip:active .clip-play { scale: none; }
+}
